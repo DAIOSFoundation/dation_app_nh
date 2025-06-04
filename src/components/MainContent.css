@@ -1,20 +1,20 @@
 /* src/components/MainContent.css */
 
-/* .main-content-container에서 padding 제거 */
+/* main-content-container의 padding 제거 */
 .main-content-container {
   flex-grow: 1;
-  /* padding: 25px 30px; <--- 제거 */
+  /* padding: 25px 30px; <--- 이전에 제거되었음, 확인 */
   display: flex;
   flex-direction: column;
   gap: 20px; /* 섹션 사이 간격 */
   overflow-y: auto; /* 전체 콘텐츠 영역 스크롤 가능 */
-  padding-bottom: 50px; /* 하단 패딩 */
+  padding: 25px 30px 50px; /* 메인 컨테이너 자체의 여백 유지 */
 }
 
-/* 각 섹션에 배경, 그림자, 패딩을 직접 적용 (App.css의 .card 제거) */
+/* Welcome Section - 개별 카드 스타일 적용 */
 .welcome-section {
   text-align: center;
-  max-width: 600px; /* 스크린샷과 동일 */
+  width: 600px; /* 고정 width */
   margin: 0 auto; /* 중앙 정렬 */
   padding: 40px 30px; /* 큰 패딩 */
   background-color: var(--secondary-bg); /* 흰색 배경 */
@@ -34,14 +34,14 @@
   color: var(--text-color-secondary);
 }
 
-/* Chat Messages Display */
+/* Chat Messages Display - 고정 너비 및 높이, 개별 카드 스타일 적용 */
 .chat-messages-display {
   flex-grow: 0; /* 늘어나지 않도록 고정 */
   flex-shrink: 0; /* 줄어들지 않도록 고정 */
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 1200px; /* Prompts 섹션과 너비 일치 */
+  width: 1200px; /* --- 고정 너비 1200px --- */
   height: 800px; /* --- 고정 높이 800px --- */
   margin: 0 auto; /* 중앙 정렬 */
   
@@ -143,11 +143,11 @@
   }
 }
 
-/* Prompt Input Box */
+/* Prompt Input Box - 고정 너비, 개별 카드 스타일 적용 */
 .prompt-input-box {
   display: flex;
   align-items: flex-end; /* 텍스트 에어리어 하단 정렬 */
-  max-width: 1200px; /* 채팅 영역과 너비 일치 */
+  width: 1200px; /* --- 고정 너비 1200px --- */
   margin: 0 auto; /* 중앙 정렬 */
   padding: 15px 20px;
   border: 1px solid var(--border-color);
@@ -194,9 +194,9 @@
     cursor: not-allowed;
 }
 
-/* Prompts Section */
+/* Prompts Section - 고정 너비 */
 .prompts-section {
-  max-width: 1200px; /* 카드들을 위한 넓은 너비 */
+  width: 1200px; /* --- 고정 너비 1200px --- */
   margin: 0 auto;
   padding-top: 30px;
 }

@@ -1,27 +1,25 @@
 /* src/components/LeftSidebar.css */
 .left-sidebar {
-  width: 260px;
+  /* --- 변경된 부분: width 390px --- */
+  width: 390px; /* 260px * 1.5 = 390px */
   background-color: var(--secondary-bg);
   box-shadow: var(--shadow-medium);
   display: flex;
   flex-direction: column;
   padding: 20px 15px;
   
-  /* --- 변경된 부분: 위치 고정 및 transform 사용 --- */
   position: fixed; /* 뷰포트에 고정 */
   top: 0;
   left: 0;
   height: 100vh; /* 전체 높이 */
   z-index: 100;
   transition: transform 0.3s ease; /* 애니메이션 효과 */
-  /* --- 변경된 부분 끝 --- */
 
   overflow-y: auto; /* Enable scrolling for long content */
 }
 
 .left-sidebar.closed {
   transform: translateX(-100%); /* 왼쪽으로 완전히 숨김 */
-  /* width: 0; padding: 0; overflow: hidden;는 더 이상 필요 없음 */
 }
 
 .left-sidebar.open {

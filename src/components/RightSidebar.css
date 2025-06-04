@@ -1,6 +1,7 @@
 /* src/components/RightSidebar.css */
 .right-sidebar {
-  width: 300px;
+  /* --- 변경된 부분: width 390px --- */
+  width: 390px; /* 좌측 사이드바와 동일한 너비로 설정 */
   background-color: var(--secondary-bg);
   box-shadow: var(--shadow-medium);
   display: flex;

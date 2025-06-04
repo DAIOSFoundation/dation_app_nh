@@ -40,8 +40,8 @@ body {
   display: flex;
   flex-direction: column;
   background-color: var(--primary-bg);
-  /* --- 변경된 부분: 좌측 사이드바 너비만큼 초기 마진 설정 및 애니메이션 --- */
-  margin-left: 260px; /* 좌측 사이드바 너비만큼 초기 마진 설정 */
+  /* --- 변경된 부분: 좌측 사이드바 너비만큼 초기 마진 설정 및 애니메이션 (390px) --- */
+  margin-left: 390px; /* 좌측 사이드바 너비 (260 * 1.5 = 390px) 만큼 초기 마진 설정 */
   transition: margin-left 0.3s ease; /* 마진 변경 애니메이션 */
   overflow: hidden; /* Ensure content inside can scroll */
   height: 100vh; /* 부모 컨테이너에 맞게 높이 설정 */
@@ -50,15 +50,6 @@ body {
 .main-content-area.sidebar-closed {
   margin-left: 0; /* 좌측 사이드바가 닫혔을 때 마진 제거 */
 }
-
-/* General styling for components */
-/* card 클래스는 각 컴포넌트 CSS에서 직접 적용하도록 변경될 예정 */
-/* .card {
-  background-color: var(--secondary-bg);
-  border-radius: 8px;
-  box-shadow: var(--shadow-light);
-  padding: 20px;
-} */
 
 button {
   cursor: pointer;
