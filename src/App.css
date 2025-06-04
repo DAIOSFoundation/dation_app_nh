@@ -31,18 +31,24 @@ body {
   display: flex;
   height: 100vh;
   width: 100vw;
-  position: relative; /* For fixed sidebars */
+  /* position: relative; <--- 제거 (flexbox가 레이아웃을 관리) */
 }
 
 /* --- Main Content Area --- */
 .main-content-area {
-  flex-grow: 1; /* Takes up remaining space */
+  flex-grow: 1; /* 가능한 모든 공간을 차지 */
+  flex-shrink: 1; /* 필요시 줄어들 수 있음 */
   display: flex;
   flex-direction: column;
   background-color: var(--primary-bg);
-  /* --- 변경된 부분: 좌측 사이드바 너비 (300px) 만큼 초기 마진 설정 --- */
-  margin-left: 300px; /* 좌측 사이드바 너비에 맞춰 300px로 설정 */
-  transition: margin-left 0.3s ease; /* 마진 변경 애니메이션 */
+  margin-left: 300px; /* 좌측 사이드바 너비만큼 초기 마진 설정 */
+  transition: margin-left 0.3s ease, width 0.3s ease; /* 전환 효과 유지 */
+  
+  /* --- 변경된 부분: 명시적인 width 계산 제거 --- */
+  /* width 속성은 flex-grow에 의해 자동 계산됨 */
+  /* width: calc(100vw - 300px); <--- 제거 */
+  /* --- 변경된 부분 끝 --- */
+
   overflow: hidden; /* Ensure content inside can scroll */
   height: 100vh; /* 부모 컨테이너에 맞게 높이 설정 */
 }
@@ -50,6 +56,12 @@ body {
 .main-content-area.sidebar-closed {
   margin-left: 0; /* 좌측 사이드바가 닫혔을 때 마진 제거 */
 }
+
+/* --- 변경된 부분: 이 규칙은 더 이상 필요 없음 --- */
+/* .app-container.right-sidebar-open .main-content-area {
+  width: calc(100vw - 300px - 300px);
+} */
+/* --- 변경된 부분 끝 --- */
 
 button {
   cursor: pointer;
