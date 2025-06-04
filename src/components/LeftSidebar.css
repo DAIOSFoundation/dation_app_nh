@@ -1,0 +1,144 @@
+/* src/components/LeftSidebar.css */
+.left-sidebar {
+  width: 260px;
+  background-color: var(--secondary-bg);
+  box-shadow: var(--shadow-medium);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 15px;
+  
+  /* --- 변경된 부분: 위치 고정 및 transform 사용 --- */
+  position: fixed; /* 뷰포트에 고정 */
+  top: 0;
+  left: 0;
+  height: 100vh; /* 전체 높이 */
+  z-index: 100;
+  transition: transform 0.3s ease; /* 애니메이션 효과 */
+  /* --- 변경된 부분 끝 --- */
+
+  overflow-y: auto; /* Enable scrolling for long content */
+}
+
+.left-sidebar.closed {
+  transform: translateX(-100%); /* 왼쪽으로 완전히 숨김 */
+  /* width: 0; padding: 0; overflow: hidden;는 더 이상 필요 없음 */
+}
+
+.left-sidebar.open {
+  transform: translateX(0); /* 원래 위치로 이동 */
+}
+
+/* Sidebar Header (Profile & Settings) */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 20px;
+}
+
+.profile-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-name {
+  font-weight: 600;
+  color: var(--text-color-primary);
+}
+
+.settings-icon {
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.settings-icon:hover {
+  opacity: 1;
+}
+
+/* Main Menu */
+.main-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text-color-secondary);
+  font-weight: 500;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.menu-item:hover {
+  background-color: var(--primary-bg);
+  color: var(--text-color-primary);
+}
+
+.menu-item img {
+  width: 20px;
+  height: 20px;
+  opacity: 0.8;
+}
+
+/* Chat History Section */
+.chat-history-section {
+  flex-grow: 1; /* Takes remaining vertical space */
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-color-light);
+  cursor: pointer;
+}
+
+.chat-history-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto; /* Enable scrolling for chat history list */
+  padding-right: 5px; /* For scrollbar space */
+}
+
+.chat-history-item {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background-color: var(--primary-bg);
+  color: var(--text-color-secondary);
+  font-size: 0.9rem;
+  white-space: nowrap; /* Prevent text wrapping */
+  overflow: hidden; /* Hide overflow text */
+  text-overflow: ellipsis; /* Add ellipsis for overflow text */
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.chat-history-item:hover {
+  background-color: #e9e9e9;
+}

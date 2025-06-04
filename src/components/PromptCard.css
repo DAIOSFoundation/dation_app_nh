@@ -1,0 +1,52 @@
+/* src/components/PromptCard.css */
+.prompt-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 180px; /* Ensure consistent height for cards */
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid var(--border-color); /* Add border for better separation */
+  /* card 스타일은 App.css에서 제거되었으므로 여기 직접 적용 */
+  background-color: var(--secondary-bg); /* 흰색 배경 */
+  border-radius: 8px; /* 둥근 모서리 */
+  box-shadow: var(--shadow-light); /* 은은한 그림자 */
+  padding: 20px; /* 내부 패딩 */
+}
+
+.prompt-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-medium);
+}
+
+.prompt-card h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text-color-primary);
+}
+
+.prompt-card p {
+  font-size: 0.9rem;
+  color: var(--text-color-secondary);
+  line-height: 1.4;
+  flex-grow: 1; /* Allow description to take up space */
+  overflow: hidden; /* Hide overflow text */
+  display: -webkit-box; /* For multi-line ellipsis */
+  -webkit-line-clamp: 3; /* Limit to 3 lines */
+  -webkit-box-orient: vertical;
+  margin-bottom: 15px; /* Space before footer */
+}
+
+.prompt-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-color-light);
+}
+
+.calendar-icon {
+  width: 16px;
+  height: 16px;
+}
