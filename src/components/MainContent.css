@@ -43,11 +43,7 @@
   gap: 10px;
   width: 100%; /* 부모의 너비를 100% 채움 */
   max-width: 1200px; /* 최대 너비는 1200px */
-  /* --- 변경된 부분: height를 min-height로 변경, overflow-y 제거 --- */
   min-height: 600px; /* 기본 높이 600px 유지. 콘텐츠가 많아지면 늘어남 */
-  /* height: 600px; <--- 제거 */
-  /* overflow-y: auto; <--- 제거 */
-  /* --- 변경된 부분 끝 --- */
   margin: 0 auto; /* 중앙 정렬 */
   
   background-color: var(--secondary-bg); /* 흰색 배경 */
@@ -97,6 +93,79 @@
   border: 1px solid var(--border-color);
   border-bottom-left-radius: 5px; /* 약간 조정 */
 }
+
+/* --- 추가된 부분: Markdown 렌더링을 위한 기본 스타일 --- */
+.message-bubble p {
+  margin-bottom: 0.5em; /* 단락 간 간격 */
+}
+
+.message-bubble pre {
+  background-color: #f4f4f4; /* 코드 블록 배경 */
+  padding: 1em;
+  border-radius: 5px;
+  overflow-x: auto; /* 긴 코드 가로 스크롤 */
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+  font-size: 0.85em;
+  line-height: 1.4;
+  margin: 1em 0; /* 코드 블록 위아래 여백 */
+}
+
+.message-bubble code {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+  font-size: 0.9em;
+  background-color: rgba(27,31,35,.05); /* 인라인 코드 배경 */
+  padding: 0.2em 0.4em;
+  border-radius: 3px;
+}
+
+.message-bubble pre code {
+  background-color: transparent; /* pre 안의 code는 배경 없음 */
+  padding: 0;
+  border-radius: 0;
+}
+
+.message-bubble h1, .message-bubble h2, .message-bubble h3, .message-bubble h4, .message-bubble h5, .message-bubble h6 {
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+  font-weight: 600;
+  color: var(--text-color-primary);
+}
+
+.message-bubble ul, .message-bubble ol {
+  margin-left: 20px;
+  padding-left: 0;
+  margin-bottom: 0.5em;
+}
+
+.message-bubble li {
+  margin-bottom: 0.2em;
+}
+
+.message-bubble blockquote {
+  border-left: 4px solid var(--border-color);
+  padding-left: 1em;
+  color: var(--text-color-secondary);
+  margin: 1em 0;
+  font-style: italic;
+}
+
+.message-bubble table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+}
+
+.message-bubble th, .message-bubble td {
+  border: 1px solid var(--border-color);
+  padding: 8px;
+  text-align: left;
+}
+
+.message-bubble th {
+  background-color: #f0f0f0;
+}
+/* --- 추가된 부분 끝 --- */
+
 
 /* Loading state for model message */
 .chat-message.model.loading .message-bubble {
