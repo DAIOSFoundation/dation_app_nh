@@ -4,10 +4,26 @@
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  padding: 25px 30px 50px; /* 메인 컨테이너 자체의 여백 유지 */
-  overflow-y: auto; /* 페이지 내용이 넘칠 때 스크롤 가능 */
+  padding: 0;
+  padding-bottom: 20px;
+  overflow-y: auto;
 }
 
+/* InteractionPage의 메인 콘텐츠 wrapper: 이제 이 요소가 중앙 정렬 및 최대 너비 제어 */
+.interaction-main-content-wrapper {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    /* justify-content: center; <--- 수직 중앙 정렬 (내용이 적을 때) - 필요시 활성화 */
+    align-items: center; /* 수평 중앙 정렬을 위해 이 요소를 중앙에 정렬 */
+    width: 100%; /* 부모의 100% 너비 차지 */
+    /* max-width: 1200px; <--- 이 부분을 제거하거나 100%로 변경하여 최대 화면 너비를 사용 */
+    /* max-width: 100%; (이것은 기본값이므로 제거와 동일한 효과) */
+    margin: 0 auto; /* <--- 이 부분이 전체 콘텐츠를 중앙 정렬하는 핵심 */
+    padding: 25px 30px 0; /* 좌우 여백을 여기서 추가 */
+}
+
+/* 기존 로딩/에러 스타일 */
 .interaction-loading, .interaction-error {
   flex-grow: 1;
   display: flex;
@@ -18,83 +34,48 @@
 }
 
 .interaction-error {
-  color: #d9534f; /* 붉은색 에러 메시지 */
+  color: #d9534f;
   font-weight: 500;
 }
 
 .step-overlay-loading {
-    position: fixed; /* 뷰포트 전체를 덮음 */
+    position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(255, 255, 255, 0.7); /* 반투명 흰색 배경 */
+    background-color: rgba(255, 255, 255, 0.7);
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: 2rem;
     color: var(--accent-color);
-    z-index: 1000; /* 다른 요소 위에 표시 */
-    pointer-events: none; /* 클릭 이벤트 통과 */
+    z-index: 1000;
+    pointer-events: none;
 }
 
-
-.step-content {
-  background-color: var(--secondary-bg);
-  border-radius: 8px;
-  box-shadow: var(--shadow-light);
-  padding: 20px;
-  /* max-width: 1200px; <--- 이 줄은 제거되어 현재 부모의 100% 너비를 사용합니다. */
-  width: 100%; /* 부모의 너비를 100% 채우고 */
-  /* margin-left: auto; <--- 이 줄들은 제거되어 중앙 정렬이 아닌 왼쪽 정렬합니다. */
-  /* margin-right: auto; <--- 이 줄들은 제거되어 중앙 정렬이 아닌 왼쪽 정렬합니다. */
-  
-  margin-bottom: 20px; /* 다음 스텝과의 간격 */
-  
-  display: flex;        /* 내부 아이템들을 flexbox로 관리 */
-  flex-direction: column; /* 세로 방향으로 정렬 */
-  align-items: flex-start; /* 내부 아이템들을 왼쪽으로 정렬 */
-  gap: 15px;            /* 내부 아이템들 간의 간격 */
-}
-
-.step-content h2 {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin-bottom: 10px;
-  color: var(--text-color-primary);
-  width: 100%; /* 부모 step-content의 100%를 사용 */
-}
-
-.step-content p {
-  font-size: 1rem;
-  color: var(--text-color-secondary);
-  line-height: 1.6;
-  margin-bottom: 15px;
-  width: 100%; /* 부모 step-content의 100%를 사용 */
-}
-
-/* LLM 알림 메시지 스타일 (수정된 부분) */
+/* LLM 알림 메시지 스타일 */
 .llm-notification-wrapper {
-  max-width: 800px;
-  width: 100%;
+  /* max-width: 800px; <--- 이 부분을 제거하거나 100%로 변경하여 부모(interaction-main-content-wrapper)의 너비를 사용 */
+  width: 100%; /* 부모(interaction-main-content-wrapper)의 100% 너비 차지 */
   margin: 20px auto;
-  margin-bottom: 50px; /* <--- 아래쪽 마진 50px 추가 */
+  margin-bottom: 50px;
   padding: 15px 20px;
   background-color: #e6f7ff;
   border: 1px solid #91d5ff;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   display: flex;
-  align-items: flex-start; /* 아이콘과 텍스트 상단 정렬 유지 */
-  gap: 15px; /* 아이콘과 텍스트 사이 간격 유지 */
+  align-items: flex-start;
+  gap: 15px;
   color: #1890ff;
   font-size: 0.95rem;
   line-height: 1.5;
 }
 
 .llm-notification-icon {
-  width: 20px; /* <--- 아이콘 크기 24px -> 20px로 조정 */
-  height: 20px; /* <--- 아이콘 크기 24px -> 20px로 조정 */
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   opacity: 0.8;
 }
@@ -105,28 +86,91 @@
   font-weight: 500;
 }
 
-/* InteractionPage의 테이블 스타일 (기존 style.css 내용 기반) */
+/* InteractionPage 내 대화 기록 영역 */
+.interaction-chat-history-display {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* max-width: 1200px; <--- 이 부분을 제거하거나 100%로 변경 */
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px 0;
+}
+
+/* InteractionPage 내 동적 UI 영역 (step-content) */
+.interaction-dynamic-content {
+  flex-shrink: 0;
+  /* max-width: 1200px; <--- 이 부분을 제거하거나 100%로 변경 */
+  width: 100%;
+  margin: 20px auto;
+}
+
+.step-content {
+  background-color: var(--secondary-bg);
+  border-radius: 8px;
+  box-shadow: var(--shadow-light);
+  padding: 20px;
+  width: 100%;
+  
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+  
+  /* overflow-x: auto; <--- 가로 스크롤을 완전히 없애려면 이 부분을 제거 */
+  /* -webkit-overflow-scrolling: touch; <--- 가로 스크롤을 완전히 없애려면 이 부분을 제거 */
+}
+
+.step-content h2,
+.step-content p {
+    width: 100%;
+}
+
+/* SOP No. 표시를 위한 스타일 */
+.sop-no-display {
+    background-color: var(--primary-bg);
+    padding: 10px 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-size: 1rem;
+    color: var(--text-color-primary);
+    width: 100%;
+}
+
+.sop-no-display strong {
+    color: var(--accent-color);
+    font-weight: 600;
+}
+
+/* InteractionPage의 테이블 스타일 */
 .styled-table {
-  width: 100%; /* 부모 (step-content)의 너비를 100% 채움 */
+  width: 100%;
   border-collapse: collapse;
-  margin: 20px 0; /* 이 마진은 .step-content의 gap 속성과 겹칠 수 있으므로 조정 고려 */
+  margin: 20px 0;
   font-size: 0.9em;
-  font-family: 'Inter', sans-serif; /* React 앱의 폰트 사용 */
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.05); /* 더 부드러운 그림자 */
-  border-radius: 8px; /* 둥근 모서리 */
-  overflow: hidden; /* 모서리 둥글게 적용 */
+  font-family: 'Inter', sans-serif;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  /* overflow: hidden; <--- 이 부분을 제거하여 테이블 내용이 너비를 넘어갈 수 있도록 함 */
+  table-layout: fixed; /* <--- 이 부분을 'fixed'로 변경하여 고정 컬럼 너비 사용. 필요시 'auto' 유지 가능 */
+  /* word-break: break-all; <--- 텍스트가 셀 너비를 초과할 때 강제로 줄바꿈 */
 }
 
 .styled-table thead tr {
-  background-color: #F0F0F0; /* 회색 계열로 변경 */
-  color: var(--text-color-primary); /* 어두운 텍스트 색상으로 대비 */
+  background-color: #F0F0F0;
+  color: var(--text-color-primary);
   text-align: left;
 }
 
 .styled-table th,
 .styled-table td {
-  padding: 20px 15px; /* <--- 셀 높이 조정을 위해 padding을 늘림 */
-  border: 1px solid var(--border-color); /* 테두리 색상 통일 */
+  padding: 20px 15px;
+  border: 1px solid var(--border-color);
+  white-space: normal; /* <--- 이 부분을 'normal'로 변경하여 텍스트가 자동으로 줄바꿈되도록 함 (핵심 변경) */
+  word-wrap: break-word; /* <--- 긴 단어도 강제로 줄바꿈 */
+  overflow: hidden; /* <--- 넘치는 내용 숨기기 (필요시) */
+  text-overflow: ellipsis; /* <--- 넘치는 내용에 ... 표시 (필요시) */
 }
 
 .styled-table tbody tr {
@@ -134,18 +178,16 @@
 }
 
 .styled-table tbody tr:nth-of-type(even) {
-  background-color: var(--primary-bg); /* 연한 배경색 */
+  background-color: var(--primary-bg);
 }
 
 /* 폼 스타일 */
 .interaction-form {
   display: flex;
   flex-direction: column;
-  width: 100%; /* 부모 (step-content)의 너비를 100% 채움 */
-  /* max-width: 500px; <--- 이 줄은 제거되었습니다. */
-  /* margin: 20px auto; <--- 이 줄은 제거되었습니다. */
-  margin-top: 20px; /* 상단 여백 */
-  margin-bottom: 20px; /* 하단 여백 */
+  width: 100%;
+  margin-top: 20px;
+  margin-bottom: 20px;
   padding: 20px;
   background-color: var(--secondary-bg);
   border: 1px solid var(--border-color);
@@ -157,7 +199,7 @@
   margin-bottom: 15px;
   display: flex;
   flex-direction: column;
-  width: 100%; /* 폼 그룹도 100% 너비 사용 */
+  width: 100%;
 }
 
 .interaction-form label {
@@ -175,7 +217,7 @@
   font-size: 1rem;
   outline: none;
   transition: border-color 0.2s;
-  width: 100%; /* 입력 필드도 100% 너비 사용 */
+  width: 100%;
 }
 
 .interaction-form input[type="text"]:focus,
@@ -185,13 +227,13 @@
 }
 
 .interaction-form textarea {
-  resize: vertical; /* 수직 방향으로만 크기 조절 가능 */
+  resize: vertical;
   min-height: 50px;
 }
 
 .interaction-form input[type="file"] {
-  padding: 8px 0; /* 파일 입력 필드는 패딩 다르게 */
-  width: 100%; /* 파일 입력 필드도 100% 너비 사용 */
+  padding: 8px 0;
+  width: 100%;
 }
 
 .interaction-form .file-preview {
@@ -202,10 +244,9 @@
     padding: 5px 10px;
     border-radius: 4px;
     border: 1px dashed var(--border-color);
-    word-break: break-all; /* 긴 텍스트 줄바꿈 */
-    width: 100%; /* 파일 미리보기도 100% 너비 사용 */
+    word-break: break-all;
+    width: 100%;
 }
-
 
 .interaction-form button[type="submit"] {
   background-color: var(--accent-color);
@@ -217,8 +258,8 @@
   font-size: 1rem;
   font-weight: 600;
   transition: background-color 0.2s;
-  align-self: flex-start; /* 버튼을 왼쪽으로 정렬 */
-  margin-top: 10px; /* 상단 여백 */
+  align-self: flex-start;
+  margin-top: 10px;
 }
 
 .interaction-form button[type="submit"]:hover {
@@ -236,8 +277,8 @@
   font-size: 1rem;
   font-weight: 600;
   transition: background-color 0.2s;
-  margin-top: 20px; /* 버튼 위 여백 */
-  align-self: flex-start; /* Next 버튼도 왼쪽으로 정렬 */
+  margin-top: 20px;
+  align-self: flex-start;
 }
 
 .step-content button:hover {
@@ -245,15 +286,16 @@
 }
 
 .error-message {
-  color: #dc3545; /* 부트스트랩 danger 색상 */
+  color: #dc3545;
   font-weight: 500;
   margin-top: 10px;
 }
 
-.interaction-page-container > .custom-prompt-input-box { /* InteractionPage의 자식인 InputBox에만 적용 */
-    width: 100%; /* 부모(interaction-page-container)의 너비에 맞춤 */
-    max-width: 1200px; /* InteractionPage의 step-content와 동일한 max-width */
-    margin-top: 20px; /* 위의 컨텐츠와의 간격 */
-    margin-left: auto; /* 중앙 정렬 */
-    margin-right: auto; /* 중앙 정렬 */
+/* InputBox 스타일 (InteractionPage 하단) */
+.interaction-page-container > .custom-prompt-input-box {
+    width: 100%;
+    max-width: 1200px; /* <--- 이 부분도 100%로 변경하거나 제거하여 화면 너비를 최대한 활용 */
+    margin-top: 20px;
+    margin-left: auto;
+    margin-right: auto;
 }

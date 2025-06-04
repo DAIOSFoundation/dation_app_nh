@@ -9,15 +9,28 @@ const bomData = [
 
 // SOP 데이터 정의 (layoutData에서 참조)
 const sopData = [
-    ["단계", "작업", "책임자", "소요시간", "상태"],
-    ["1", "원재료 입고 확인", "생산팀", "1시간", "완료"],
-    ["2", "혼합 및 배합", "생산팀", "2시간", "진행중"],
-    ["3", "가열 및 살균", "품질관리팀", "1.5시간", "대기"],
-    ["4", "냉각 및 포장", "생산팀", "3시간", "대기"]
+    ["SOP No.","DEPF20201123P001","","","",""],
+    ["검사 단계","검사 항목","검사 방법","합격 기준","관련 SOP","비고","비고"],
+    ["1","입고 검사","수량 확인","포장 단위 및 실제 수량 비교","주문 수량과 일치","SOP-IN-001","육안 확인"],
+    ["1","입고 검사","포장 상태 확인","포장재 손상 여부, 밀봉 상태 확인","손상 및 파손 없음","SOP-IN-002","파손 시 즉시 반품"],
+    ["1","입고 검사","유통기한 확인","유통기한 표시 확인","유통기한 유효","SOP-IN-003","유통기한 임박 시 품질 부서 협의"],
+    ["2","원재료 검사 (돼지고기)","외관 검사","색상, 냄새, 탄력 등 확인","변색, 악취, 변질 없음","SOP-RM-001","육안 및 후각 확인"],
+    ["2","원재료 검사 (돼지고기)","pH 측정","pH 측정기 사용","5.5 ~ 6.0","SOP-RM-002","교정된 pH 측정기 사용"],
+    ["2","원재료 검사 (돼지고기)","미생물 검사","총균수, 대장균군, 살모넬라 등 검사","각 항목별 기준치 이하","SOP-RM-003","외부 전문 기관 의뢰"],
+    ["2","원재료 검사 (돼지고기)","중금속 검사","납, 카드뮴, 수은 등 검사","각 항목별 기준치 이하","SOP-RM-004","외부 전문 기관 의뢰"],
+    ["2","원재료 검사 (돈지방)","외관 검사","색상, 냄새, 상태 확인","변색, 악취, 변질 없음","SOP-RM-005","육안 및 후각 확인"],
+    ["2","원재료 검사 (돈지방)","산패도 검사","산패도 측정 장비 사용","기준치 이하","SOP-RM-006","정기적인 장비 교정"],
+    ["2","원재료 검사 (첨가물)","성분 분석","HPLC, GC 등 분석 장비 사용","COA와 일치","SOP-RM-007","외부 전문 기관 의뢰"],
+    ["2","원재료 검사 (첨가물)","중금속 검사","납, 카드뮴, 수은 등 검사","각 항목별 기준치 이하","SOP-RM-008","외부 전문 기관 의뢰"],
+    ["3","보관 검사","보관 온도 확인","온도 기록 장치 확인","적정 온도 유지","SOP-ST-001","정기적인 온도 기록 확인"],
+    ["3","보관 검사","습도 확인","습도 기록 장치 확인","적정 습도 유지","SOP-ST-002","정기적인 습도 기록 확인"],
+    ["3","보관 검사","유해충 확인","보관 장소 유해충 발생 여부 확인","유해충 발생 없음","SOP-ST-003","정기적인 방역 실시"],
+    ["4","불량 처리","불량 재료 격리","불량 재료 별도 보관","오염 방지","SOP-QC-001","불량 재료 식별 태그 부착"],
+    ["4","불량 처리","불량 보고","불량 발생 보고서 작성","원인 분석 및 재발 방지 대책 수립","SOP-QC-002","품질 부서 보고"]
 ];
 
-// 고정된 layoutData 구조 정의 (사용자 제공)
-const fixedLayoutData = [
+// 고정된 layoutData 구조 정의 (사용자 제공) - export 추가
+export const fixedLayoutData = [
   {
     "step_id": 0,
     "process_name": "그릴리 햄 BOM",
@@ -28,7 +41,7 @@ const fixedLayoutData = [
     "answer": [
       "그릴리 제품 군의 원재료 구성입니다. 재료 검사 절차를 확인하시려면 'SOP' 관련 질문을 해주세요."
     ],
-    "data": bomData, // bomData 상수를 참조
+    "data": bomData,
     "api": {
       "url": "/bom",
       "method": "GET",
@@ -50,7 +63,7 @@ const fixedLayoutData = [
     "answer": [
       "가장 최신에 승인된 SOP를 보여드릴게요. 원하시는 제품명을 입력하시면 해당 제품의 SOP를 검색할 수 있습니다. (예: 그릴리 델리햄)"
     ],
-    "data": [], // 이 스텝은 API 호출로 데이터를 가져오므로 data 필드는 비워둡니다.
+    "data": [],
     "api": {
       "url": "/sop",
       "method": "GET",
@@ -68,7 +81,7 @@ const fixedLayoutData = [
         "description": "변경된 SOP를 특정인에게 전송합니다. ",
         "question": ["SOP 전송", "파일 전송", "SOP 업로드"],
         "answer": ["SOP 전송을 위한 폼을 준비했습니다. 양식을 작성하여 제출해주세요."],
-        "data": ["DEPF20201123P001"], // 이 데이터는 UI 렌더링에 직접 사용되지 않을 수 있습니다.
+        "data": ["DEPF20201123P001"],
         "api": {
         "url": "/send",
         "method": "POST",
@@ -86,7 +99,7 @@ const fixedLayoutData = [
         "description": "SOP 전송이 완료 돼었습니다. ",
         "question": [],
         "answer": ["워크플로우가 성공적으로 완료되었습니다. 더 궁금한 점이 있으신가요?"],
-        "data": ["DEPF20201123P001"], // 이 데이터는 UI 렌더링에 직접 사용되지 않을 수 있습니다.
+        "data": ["DEPF20201123P001"],
         "api": {
         "url": "/callback",
         "method": "GET",
@@ -102,8 +115,6 @@ const fixedLayoutData = [
 
 export const mockApi = {
     getLayout: async () => {
-        // 이 함수는 InteractionPage에서 더 이상 직접적으로 사용되지 않습니다.
-        // getFineTunedLLMResponse가 동적으로 layout을 제공합니다.
         return new Promise(resolve => {
             setTimeout(() => {
                 resolve({ success: true, data: fixedLayoutData });
@@ -113,14 +124,14 @@ export const mockApi = {
     getBom: async () => {
         return new Promise(resolve => {
             setTimeout(() => {
-                resolve({ success: true, data: bomData }); // bomData 상수를 반환
+                resolve({ success: true, data: bomData });
             }, 1000);
         });
     },
     getSop: async () => {
         return new Promise(resolve => {
             setTimeout(() => {
-                resolve({ success: true, data: sopData }); // sopData 상수를 반환
+                resolve({ success: true, data: sopData });
             }, 1000);
         });
     },
@@ -140,35 +151,14 @@ export const mockApi = {
         });
     },
 
-    // getFineTunedLLMResponse: 핵심 변경
-    getFineTunedLLMResponse: async (userInput) => {
-        await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 1000)); // Simulate network delay (1.5s - 2.5s)
-        let explanation = "죄송합니다. 요청하신 내용을 이해하지 못했습니다. 다른 방식으로 질문해 주시겠어요?";
-        let initialStepId = null; // 워크플로우 시작 스텝의 ID
-
-        const lowerInput = userInput.toLowerCase();
-
-        // "전체 워크플로우" 요청 처리
-        if (lowerInput.includes("전체") || lowerInput.includes("워크플로우") || lowerInput.includes("풀") || lowerInput.includes("모든")) {
-            explanation = "제품 생산 공정의 전체 워크플로우를 준비했습니다.";
-            initialStepId = fixedLayoutData[0].step_id; // 전체 워크플로우의 첫 스텝
-        } else {
-            // 개별 스텝 매칭
-            let matchedStep = null;
-            for (const step of fixedLayoutData) {
-                if (step.question && step.question.some(q => lowerInput.includes(q.toLowerCase()))) {
-                    matchedStep = step;
-                    break;
-                }
-            }
-
-            if (matchedStep) {
-                explanation = matchedStep.answer[0]; // 해당 스텝의 첫 번째 answer 사용
-                initialStepId = matchedStep.step_id; // 매칭된 스텝의 ID
-            }
-        }
-        
-        // 항상 전체 fixedLayoutData를 반환하고, 시작할 step_id를 알려줍니다.
-        return { explanation, layout: fixedLayoutData, initialStepId: initialStepId };
+    // getFineTunedLLMResponse: 이제 실제 LLM 호출을 직접하지 않고,
+    // fixedLayoutData와 initialStepId만 반환합니다.
+    getFineTunedLLMResponse: async (userInput) => { // userInput은 더 이상 직접 사용되지 않습니다.
+        await new Promise(resolve => setTimeout(resolve, 100)); // 짧은 지연 시뮬레이션
+        return { 
+            explanation: "", // InteractionPage에서 실제 LLM 응답을 사용합니다.
+            layout: fixedLayoutData, // 항상 전체 레이아웃 데이터를 제공
+            initialStepId: null // 초기 스텝 ID는 InteractionPage에서 의도 매칭 후 결정
+        };
     }
 };
