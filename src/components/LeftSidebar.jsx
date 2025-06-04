@@ -6,13 +6,19 @@ import MessageIcon from '../assets/Message.png';
 import ElementsIcon from '../assets/elements.png';
 import ReactIcon from '../assets/React.png';
 
-function LeftSidebar({ isOpen, chatHistory }) {
+// 메뉴 아이템 데이터를 배열로 정의
+const menuItems = [
+  { name: 'General', icon: MessageIcon },
+  { name: 'Interaction', icon: ElementsIcon },
+  { name: 'Make Prompt', icon: ReactIcon },
+];
+
+function LeftSidebar({ isOpen, chatHistory, activeMenuItem, setActiveMenuItem }) { // props에 activeMenuItem 추가
   const handleSettingsClick = () => {
     window.open('https://banya.ai', '_blank');
   };
 
   return (
-    // position: fixed와 transform을 사용하여 슬라이드 애니메이션 구현
     <div className={`left-sidebar ${isOpen ? 'open' : 'closed'}`}>
       {/* Sidebar Header */}
       <div className="sidebar-header">
@@ -31,18 +37,16 @@ function LeftSidebar({ isOpen, chatHistory }) {
 
       {/* Main Menu */}
       <nav className="main-menu">
-        <div className="menu-item">
-          <img src={MessageIcon} alt="General" />
-          <span>General</span>
-        </div>
-        <div className="menu-item">
-          <img src={ElementsIcon} alt="Interaction" />
-          <span>Interaction</span>
-        </div>
-        <div className="menu-item">
-          <img src={ReactIcon} alt="Make Prompt" />
-          <span>Make Prompt</span>
-        </div>
+        {menuItems.map((item) => (
+          <div
+            key={item.name}
+            className={`menu-item ${activeMenuItem === item.name ? 'active' : ''}`} // active 클래스 동적 적용
+            onClick={() => setActiveMenuItem(item.name)} // 클릭 시 activeMenuItem 업데이트
+          >
+            <img src={item.icon} alt={item.name} />
+            <span>{item.name}</span>
+          </div>
+        ))}
       </nav>
 
       {/* Chat History */}

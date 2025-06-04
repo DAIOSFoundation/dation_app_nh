@@ -40,8 +40,8 @@ body {
   display: flex;
   flex-direction: column;
   background-color: var(--primary-bg);
-  /* --- 변경된 부분: 좌측 사이드바 너비만큼 초기 마진 설정 및 애니메이션 (390px) --- */
-  margin-left: 390px; /* 좌측 사이드바 너비 (260 * 1.5 = 390px) 만큼 초기 마진 설정 */
+  /* --- 변경된 부분: 좌측 사이드바 너비 (300px) 만큼 초기 마진 설정 --- */
+  margin-left: 300px; /* 좌측 사이드바 너비에 맞춰 300px로 설정 */
   transition: margin-left 0.3s ease; /* 마진 변경 애니메이션 */
   overflow: hidden; /* Ensure content inside can scroll */
   height: 100vh; /* 부모 컨테이너에 맞게 높이 설정 */

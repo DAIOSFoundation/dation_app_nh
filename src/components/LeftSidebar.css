@@ -1,7 +1,7 @@
 /* src/components/LeftSidebar.css */
 .left-sidebar {
-  /* --- 변경된 부분: width 390px --- */
-  width: 390px; /* 260px * 1.5 = 390px */
+  /* --- 변경된 부분: width 300px --- */
+  width: 300px; /* 요청에 따라 300px로 변경 */
   background-color: var(--secondary-bg);
   box-shadow: var(--shadow-medium);
   display: flex;
@@ -87,8 +87,19 @@
 }
 
 .menu-item:hover {
-  background-color: var(--primary-bg);
-  color: var(--text-color-primary);
+  background-color: var(--primary-bg); /* hover 시 배경색 */
+  color: var(--text-color-primary); /* hover 시 텍스트 색상 */
+}
+
+.menu-item.active {
+  background-color: #E6F0FF; /* 활성화된 메뉴의 배경색 (더 눈에 띄게) */
+  color: var(--accent-color); /* 활성화된 메뉴의 텍스트 색상 */
+  font-weight: 600; /* 활성화된 메뉴 글씨 굵게 */
+}
+
+.menu-item.active:hover {
+  background-color: #DDE8FA; /* 활성화 상태에서 hover 시 약간 더 어둡게 */
+  color: var(--accent-color); /* 색상 유지 */
 }
 
 .menu-item img {
