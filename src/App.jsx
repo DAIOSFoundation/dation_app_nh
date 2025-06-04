@@ -1,5 +1,5 @@
 // src/App.jsx
-import React, { useState, useMemo } from 'react'; // useMemo 임포트 추가
+import React, { useState, useEffect, useMemo } from 'react';
 import './App.css';
 import LeftSidebar from './components/LeftSidebar';
 import TopHeader from './components/TopHeader';
@@ -7,24 +7,72 @@ import MainContent from './components/MainContent';
 import RightSidebar from './components/RightSidebar';
 import InteractionPage from './components/InteractionPage';
 import MakePromptsPage from './components/MakePromptsPage';
+import { mockApi } from './api/mockApi';
 
 function App() {
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
   const [selectedLLM, setSelectedLLM] = useState('Banya Gemma 27B Tuned');
-  const [chatHistory, setChatHistory] = useState([]);
+  const [chatHistory, setChatHistory] = useState([]); // MainContent의 현재 대화 내용
   const [currentPromptInput, setCurrentPromptInput] = useState('');
   const [selectedMenu, setSelectedMenu] = useState('General');
+  const [savedChatSessions, setSavedChatSessions] = useState([]); // <-- 저장된 챗 세션 목록
+  const [selectedSavedSessionId, setSelectedSavedSessionId] = useState(null); // <-- 현재 로드된 저장 세션 ID
 
-  // Helper function to get a random date within +/- 7 days from today
-  const getRandomDate = () => {
-    const today = new Date();
-    const randomDays = Math.floor(Math.random() * 15) - 7; // -7 to +7 days
-    const randomDate = new Date(today.setDate(today.getDate() + randomDays));
-    return randomDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  // 앱 로드 시 localStorage에서 저장된 세션 불러오기
+  useEffect(() => {
+    const loadSessions = async () => {
+      const response = await mockApi.loadChatSessions(); // <-- 이 부분
+      if (response.success) {
+        setSavedChatSessions(response.data);
+      }
+    };
+    loadSessions();
+  }, []);
+
+  // --- 챗 세션 저장 함수 ---
+  const handleSaveChat = async (currentChatHistoryToSave) => {
+    if (currentChatHistoryToSave.length === 0) {
+      alert("현재 대화 내용이 없습니다. 저장할 내용이 없습니다.");
+      return;
+    }
+    const newSession = {
+      id: `session-${Date.now()}`,
+      timestamp: new Date().toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      messages: currentChatHistoryToSave, // 현재 MainContent의 chatHistory 통째로 저장
+    };
+
+    const response = await mockApi.saveChatSession(newSession); // <-- 이 부분
+    if (response.success) {
+      setSavedChatSessions(prev => [newSession, ...prev]); // 최신 세션이 맨 위로 오도록 unshift
+      alert(response.message);
+      setSelectedSavedSessionId(newSession.id); // 저장된 세션이 선택되도록
+    } else {
+      alert("대화 저장 실패: " + response.message);
+    }
   };
 
-  // General 페이지 하단의 프롬프트 카드 데이터 셋팅
+  // --- 저장된 챗 세션 불러오기 함수 ---
+  const handleLoadChatSession = (sessionToLoad) => {
+    setChatHistory(sessionToLoad.messages); // MainContent의 chatHistory를 선택된 세션으로 업데이트
+    setCurrentPromptInput(''); // 입력창도 초기화
+    setSelectedSavedSessionId(sessionToLoad.id); // 선택된 세션 ID 업데이트
+    setSelectedMenu('General'); // General 페이지로 이동
+    alert(`대화 불러오기 완료: ${sessionToLoad.timestamp}`);
+  };
+
+  // --- 새 채팅 시작 함수 ---
+  const handleNewChat = () => {
+    if (chatHistory.length > 0 && !confirm("현재 대화 내용을 저장하지 않으면 사라집니다. 새 채팅을 시작하시겠습니까?")) {
+      return; // 사용자가 취소하면 아무것도 하지 않음
+    }
+    setChatHistory([]); // 현재 대화 내용 초기화
+    setCurrentPromptInput(''); // 입력창도 초기화
+    setSelectedSavedSessionId(null); // 선택된 저장 세션 해제
+    setSelectedMenu('General'); // General 페이지로 이동 (확실히 General로 이동)
+  };
+
+
   const promptsTemplates = useMemo(() => ([
     {
       id: 'gen-p1', title: '그릴리 제품 군의 원재료 구성', date: getRandomDate(), author: 'You',
@@ -39,11 +87,19 @@ function App() {
       description: '최근 주문 내역을 조회하는 프롬프트입니다. [[insert prompt:주문 번호]]를 입력해주세요.'
     },
     {
-      id: 'gen-p4', title: '식당 예약 프롬프트', date: getRandomDate(), author: 'System',
+      id: 'gen-p4', title: '식당 예약 프롬프트 카드', date: getRandomDate(), author: 'System',
       description: '선호하는 식당과 날짜, 시간을 알려주시면 예약을 도와드립니다. [[insert prompt:예약 날짜]] [[insert prompt:예약 시간]] [[insert prompt:식당 이름]]'
     },
-  ]), []); // 최초 렌더링 시에만 계산되도록 빈 의존성 배열
+  ]), []);
 
+  function getRandomDate() {
+    const today = new Date();
+    const randomDays = Math.floor(Math.random() * 15) - 7;
+    const randomDate = new Date(today.setDate(today.getDate() + randomDays));
+    return randomDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  // mockChatHistory는 더 이상 사용되지 않지만, 충돌 방지를 위해 남겨둡니다.
   const mockChatHistory = [
     '2025/6/3 22:10:32',
     '2025/6/2 17:05:10',
@@ -54,7 +110,9 @@ function App() {
     <div className="app-container">
       <LeftSidebar
         isOpen={isLeftSidebarOpen}
-        chatHistory={mockChatHistory}
+        savedSessions={savedChatSessions}
+        onLoadSession={handleLoadChatSession}
+        selectedSavedSessionId={selectedSavedSessionId}
         selectedMenu={selectedMenu}
         setSelectedMenu={setSelectedMenu}
       />
@@ -67,6 +125,7 @@ function App() {
           isRightSidebarOpen={isRightSidebarOpen}
           toggleLeftSidebar={() => setIsLeftSidebarOpen(!isLeftSidebarOpen)}
           isLeftSidebarOpen={isLeftSidebarOpen}
+          onNewChat={handleNewChat}
         />
         {selectedMenu === 'General' && (
           <MainContent
@@ -74,7 +133,8 @@ function App() {
             setChatHistory={setChatHistory}
             currentPromptInput={currentPromptInput}
             setCurrentPromptInput={setCurrentPromptInput}
-            promptsTemplates={promptsTemplates} 
+            promptsTemplates={promptsTemplates}
+            handleSaveChat={handleSaveChat}
           />
         )}
         {selectedMenu === 'Interaction' && (

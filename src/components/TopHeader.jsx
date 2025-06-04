@@ -1,11 +1,11 @@
 // src/components/TopHeader.jsx
 import React from 'react';
 import './TopHeader.css';
-import SidebarLeftIcon from '../assets/Sidebar Left.png'; // 좌측 사이드바 토글 아이콘 임포트
-import SidebarRightIcon from '../assets/Sidebar Right.png'; // 우측 사이드바 토글 아이콘 임포트
+import SidebarLeftIcon from '../assets/Sidebar Left.png';
+import SidebarRightIcon from '../assets/Sidebar Right.png';
 
-// isLeftSidebarOpen과 toggleLeftSidebar prop 추가
-function TopHeader({ selectedLLM, setSelectedLLM, toggleRightSidebar, isRightSidebarOpen, toggleLeftSidebar, isLeftSidebarOpen }) {
+// onNewChat prop 추가
+function TopHeader({ selectedLLM, setSelectedLLM, toggleRightSidebar, isRightSidebarOpen, toggleLeftSidebar, isLeftSidebarOpen, onNewChat }) {
   const llmModels = [
     'Banya Gemma 27B Tuned',
     'Banya Code 8B Tuned',
@@ -14,7 +14,6 @@ function TopHeader({ selectedLLM, setSelectedLLM, toggleRightSidebar, isRightSid
   return (
     <header className="top-header">
       <div className="header-left">
-        {/* 좌측 사이드바 토글 아이콘 활성화 및 회전 클래스 추가 */}
         <img
           src={SidebarLeftIcon}
           alt="Toggle Left Sidebar"
@@ -35,8 +34,8 @@ function TopHeader({ selectedLLM, setSelectedLLM, toggleRightSidebar, isRightSid
       </div>
 
       <div className="header-right">
-        <button className="new-chat-button">+ New chat</button>
-        {/* isRightSidebarOpen이 false일 때만 아이콘을 렌더링 (사이드바가 닫혀있을 때만 보임) */}
+        {/* New Chat 버튼에 onNewChat prop 연결 */}
+        <button className="new-chat-button" onClick={onNewChat}>+ New chat</button>
         {!isRightSidebarOpen && (
           <img
             src={SidebarRightIcon}

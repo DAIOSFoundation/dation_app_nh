@@ -32,31 +32,58 @@
 .welcome-section p {
   font-size: 1rem;
   color: var(--text-color-secondary);
+  margin-bottom: 20px; /* 버튼과의 간격 */
 }
+
+/* Welcome Section 내 버튼 컨테이너 */
+.welcome-actions {
+  display: flex;
+  justify-content: center; /* 버튼들을 중앙 정렬 */
+  gap: 15px; /* 버튼들 사이 간격 */
+  margin-top: 20px; /* 상단 여백 */
+}
+
+.save-chat-button { /* <-- 여기에 옅은 녹색 계열 스타일 적용 */
+  background-color: #A5D6A7; /* 옅은 녹색 (Material Design Light Green 200) */
+  color: #333333; /* 텍스트 색상을 어둡게 하여 대비 강조 */
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.save-chat-button:hover {
+  background-color: #81C784; /* 호버 시 약간 진한 녹색 (Light Green 400) */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
 
 /* Chat Messages Display - 높이 자동 조정, 자체 스크롤 제거 */
 .chat-messages-display {
-  flex-grow: 0; /* 늘어나지 않도록 고정 */
-  flex-shrink: 0; /* 줄어들지 않도록 고정 */
+  flex-grow: 0;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: 100%; /* 부모의 너비를 100% 채움 */
-  max-width: 1200px; /* 최대 너비는 1200px */
-  min-height: 600px; /* 기본 높이 600px 유지. 콘텐츠가 많아지면 늘어남 */
-  margin: 0 auto; /* 중앙 정렬 */
+  width: 100%;
+  max-width: 1200px;
+  min-height: 600px;
+  margin: 0 auto;
   
-  background-color: var(--secondary-bg); /* 흰색 배경 */
-  border-radius: 8px; /* 둥근 모서리 */
-  box-shadow: var(--shadow-light); /* 은은한 그림자 */
-  padding: 20px; /* 내부 패딩 */
+  background-color: var(--secondary-bg);
+  border-radius: 8px;
+  box-shadow: var(--shadow-light);
+  padding: 20px;
 }
 
 .no-messages {
   text-align: center;
   color: var(--text-color-light);
   font-style: italic;
-  padding: 50px 0; /* 메시지 없을 때 패딩 */
+  padding: 50px 0;
 }
 
 .chat-message {
@@ -64,62 +91,62 @@
 }
 
 .chat-message.user {
-  justify-content: flex-end; /* 사용자 메시지 오른쪽 정렬 */
+  justify-content: flex-end;
 }
 
 .chat-message.model {
-  justify-content: flex-start; /* 모델 메시지 왼쪽 정렬 */
+  justify-content: flex-start;
 }
 
 .message-bubble {
-  max-width: 70%; /* 버블 너비 제한 */
+  max-width: 70%;
   padding: 12px 18px;
   border-radius: 20px;
   font-size: 0.95rem;
   line-height: 1.5;
-  white-space: pre-wrap; /* 줄 바꿈 유지 */
-  word-wrap: break-word; /* 긴 단어 줄 바꿈 */
+  white-space: pre-wrap;
+  word-wrap: break-word;
 }
 
 .chat-message.user .message-bubble {
-  background-color: var(--accent-color); /* 사용자 메시지 배경색 */
+  background-color: var(--accent-color);
   color: white;
-  border-bottom-right-radius: 5px; /* 약간 조정 */
+  border-bottom-right-radius: 5px;
 }
 
 .chat-message.model .message-bubble {
-  background-color: var(--secondary-bg); /* 모델 메시지 배경색 */
+  background-color: var(--secondary-bg);
   color: var(--text-color-primary);
   border: 1px solid var(--border-color);
-  border-bottom-left-radius: 5px; /* 약간 조정 */
+  border-bottom-left-radius: 5px;
 }
 
 /* --- 추가된 부분: Markdown 렌더링을 위한 기본 스타일 --- */
 .message-bubble p {
-  margin-bottom: 0.5em; /* 단락 간 간격 */
+  margin-bottom: 0.5em;
 }
 
 .message-bubble pre {
-  background-color: #f4f4f4; /* 코드 블록 배경 */
+  background-color: #f4f4f4;
   padding: 1em;
   border-radius: 5px;
-  overflow-x: auto; /* 긴 코드 가로 스크롤 */
+  overflow-x: auto;
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
   font-size: 0.85em;
   line-height: 1.4;
-  margin: 1em 0; /* 코드 블록 위아래 여백 */
+  margin: 1em 0;
 }
 
 .message-bubble code {
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
   font-size: 0.9em;
-  background-color: rgba(27,31,35,.05); /* 인라인 코드 배경 */
+  background-color: rgba(27,31,35,.05);
   padding: 0.2em 0.4em;
   border-radius: 3px;
 }
 
 .message-bubble pre code {
-  background-color: transparent; /* pre 안의 code는 배경 없음 */
+  background-color: transparent;
   padding: 0;
   border-radius: 0;
 }
@@ -164,19 +191,16 @@
 .message-bubble th {
   background-color: #f0f0f0;
 }
-/* --- 추가된 부분 끝 --- */
-
 
 /* Loading state for model message */
 .chat-message.model.loading .message-bubble {
-  background-color: #f0f0f0; /* 로딩 중 배경색 */
-  border-color: #e0e0e0; /* 로딩 중 테두리 색 */
-  
-  display: flex; /* 점들을 가로로 배치 */
-  align-items: center; /* 수직 중앙 정렬 */
-  justify-content: center; /* 수평 중앙 정렬 */
-  gap: 5px; /* 점들 사이 간격 */
-  height: 20px; /* 버블 최소 높이 */
+  background-color: #f0f0f0;
+  border-color: #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 20px;
 }
 
 /* 점 애니메이션 컨테이너 */
@@ -184,7 +208,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  height: 100%; /* 부모 버블 높이 채움 */
+  height: 100%;
 }
 
 /* 개별 점 스타일 */
@@ -219,22 +243,22 @@
 /* Prompt Input Box - 고정 너비였던 것을 유연하게 변경 */
 .prompt-input-box {
   display: flex;
-  align-items: flex-end; /* 텍스트 에어리어 하단 정렬 */
-  width: 100%; /* 부모의 너비를 100% 채움 */
-  max-width: 1200px; /* 최대 너비는 1200px */
-  margin: 0 auto; /* 중앙 정렬 */
+  align-items: flex-end;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
   padding: 15px 20px;
   border: 1px solid var(--border-color);
-  background-color: var(--secondary-bg); /* 흰색 배경 */
-  box-shadow: var(--shadow-medium); /* 강한 그림자 */
-  border-radius: 12px; /* 둥근 모서리 */
+  background-color: var(--secondary-bg);
+  box-shadow: var(--shadow-medium);
+  border-radius: 12px;
   gap: 15px;
 }
 
 .prompt-textarea {
   flex-grow: 1;
   border: none;
-  resize: none; /* 크기 조절 비활성화 */
+  resize: none;
   outline: none;
   font-size: 1rem;
   padding: 5px 0;
@@ -270,8 +294,8 @@
 
 /* Prompts Section - 고정 너비였던 것을 유연하게 변경 */
 .prompts-section {
-  width: 100%; /* 부모의 너비를 100% 채움 */
-  max-width: 1200px; /* 최대 너비는 1200px */
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
   padding-top: 30px;
 }
@@ -285,6 +309,6 @@
 
 .prompts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* 반응형 그리드 */
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
 }

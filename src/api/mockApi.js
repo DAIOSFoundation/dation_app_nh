@@ -18,7 +18,7 @@ const sopData = [
     ["2","원재료 검사 (돼지고기)","pH 측정","pH 측정기 사용","5.5 ~ 6.0","SOP-RM-002","교정된 pH 측정기 사용"],
     ["2","원재료 검사 (돼지고기)","미생물 검사","총균수, 대장균군, 살모넬라 등 검사","각 항목별 기준치 이하","SOP-RM-003","외부 전문 기관 의뢰"],
     ["2","원재료 검사 (돼지고기)","중금속 검사","납, 카드뮴, 수은 등 검사","각 항목별 기준치 이하","SOP-RM-004","외부 전문 기관 의뢰"],
-    ["2","원재료 검사 (돈지방)","외관 검사","색상, 냄새, 상태 확인","변색, 악취, 변질 없음","SOP-RM-005","육안 및 후각 확인"],
+    ["2","원재료 검사 (돈지방)","外관 검사","색상, 냄새, 상태 확인","변색, 악취, 변질 없음","SOP-RM-005","육안 및 후각 확인"],
     ["2","원재료 검사 (돈지방)","산패도 검사","산패도 측정 장비 사용","기준치 이하","SOP-RM-006","정기적인 장비 교정"],
     ["2","원재료 검사 (첨가물)","성분 분석","HPLC, GC 등 분석 장비 사용","COA와 일치","SOP-RM-007","외부 전문 기관 의뢰"],
     ["2","원재료 검사 (첨가물)","중금속 검사","납, 카드뮴, 수은 등 검사","각 항목별 기준치 이하","SOP-RM-008","외부 전문 기관 의뢰"],
@@ -29,7 +29,7 @@ const sopData = [
     ["4","불량 처리","불량 보고","불량 발생 보고서 작성","원인 분석 및 재발 방지 대책 수립","SOP-QC-002","품질 부서 보고"]
 ];
 
-// 고정된 layoutData 구조 정의 (사용자 제공) - export 추가
+// 고정된 layoutData 구조 정의
 export const fixedLayoutData = [
   {
     "step_id": 0,
@@ -151,14 +151,33 @@ export const mockApi = {
         });
     },
 
-    // getFineTunedLLMResponse: 이제 실제 LLM 호출을 직접하지 않고,
-    // fixedLayoutData와 initialStepId만 반환합니다.
-    getFineTunedLLMResponse: async (userInput) => { // userInput은 더 이상 직접 사용되지 않습니다.
-        await new Promise(resolve => setTimeout(resolve, 100)); // 짧은 지연 시뮬레이션
+    getFineTunedLLMResponse: async (userInput) => {
+        await new Promise(resolve => setTimeout(resolve, 100));
         return { 
-            explanation: "", // InteractionPage에서 실제 LLM 응답을 사용합니다.
-            layout: fixedLayoutData, // 항상 전체 레이아웃 데이터를 제공
-            initialStepId: null // 초기 스텝 ID는 InteractionPage에서 의도 매칭 후 결정
+            explanation: "",
+            layout: fixedLayoutData,
+            initialStepId: null
         };
-    }
+    },
+
+    // --- 새로운 API 함수 추가: 챗 세션 저장 및 불러오기 ---
+    saveChatSession: async (sessionData) => {
+        return new Promise(resolve => {
+            setTimeout(() => {
+                let sessions = JSON.parse(localStorage.getItem('savedChatSessions') || '[]');
+                sessions.unshift(sessionData); // 최신 세션을 리스트 맨 앞에 추가
+                localStorage.setItem('savedChatSessions', JSON.stringify(sessions));
+                resolve({ success: true, message: "대화 세션이 저장되었습니다." });
+            }, 300);
+        });
+    },
+
+    loadChatSessions: async () => {
+        return new Promise(resolve => {
+            setTimeout(() => {
+                let sessions = JSON.parse(localStorage.getItem('savedChatSessions') || '[]');
+                resolve({ success: true, data: sessions });
+            }, 200);
+        });
+    },
 };

@@ -9,11 +9,11 @@ const API_KEY = import.meta.env.VITE_MAIN_LLM_API_KEY;
 const genAI = new GoogleGenerativeAI(API_KEY);
 const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
-function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates }) {
+function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates, handleSaveChat }) {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedPromptCardId, setSelectedPromptCardId] = useState(null); // <-- 프롬프트 카드 선택을 위한 상태 추가
+  const [selectedPromptCardId, setSelectedPromptCardId] = useState(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -25,6 +25,24 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
       inputRef.current?.focus();
     }
   }, [chatHistory, isLoading]);
+
+  // --- Ctrl+S 저장 단축키 로직 추가 ---
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Ctrl+S (Windows/Linux) 또는 Cmd+S (macOS) 확인
+      if (e.key === 's' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault(); // 브라우저의 기본 저장 대화 상자 방지
+        handleSaveChat(chatHistory); // 챗 저장 함수 호출
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    // 컴포넌트 언마운트 시 이벤트 리스너 제거
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [handleSaveChat, chatHistory]); // handleSaveChat과 chatHistory를 의존성 배열에 추가
 
   const handleSendMessage = async () => {
     if (currentPromptInput.trim() === '' || isLoading) return;
@@ -49,17 +67,11 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
     }
   };
 
-  // 프롬프트 카드 클릭 핸들러 (선택 상태 유지 로직)
   const handlePromptCardClick = (promptId) => {
-    // 이미 선택된 카드를 다시 클릭하면 선택 상태를 유지합니다.
     if (promptId === selectedPromptCardId) {
       return; 
     }
-    // 다른 카드를 클릭하면, 해당 카드를 선택합니다.
     setSelectedPromptCardId(promptId);
-
-    // 선택된 프롬프트의 내용을 입력창에 자동 삽입하는 등의 추가 로직을 여기에 구현할 수 있습니다.
-    // 예: setCurrentPromptInput(promptsTemplates.find(p => p.id === promptId)?.description || '');
   };
 
   return (
@@ -67,6 +79,9 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
       <div className="welcome-section card">
         <h1>Welcome back, Beyondai.</h1>
         <p>Increase your performance with fine-tuned LLM.</p>
+        <div className="welcome-actions">
+          <button onClick={() => handleSaveChat(chatHistory)} className="save-chat-button">Save Chat</button>
+        </div>
       </div>
 
       <div className="chat-messages-display">
@@ -92,6 +107,21 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
         )}
         <div ref={messagesEndRef} />
       </div>
+
+      <div className="prompts-section">
+        <h2>Prompts</h2>
+        <div className="prompts-grid">
+          {promptsTemplates.map((prompt) => (
+            <PromptCard
+              key={prompt.id}
+              prompt={prompt}
+              onClick={handlePromptCardClick}
+              isSelected={prompt.id === selectedPromptCardId}
+            />
+          ))}
+        </div>
+      </div>
+
       <InputBox
         value={currentPromptInput}
         onChange={(e) => setCurrentPromptInput(e.target.value)}
@@ -100,19 +130,6 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
         placeholder="How can I help you?"
         inputRef={inputRef}
       />
-      <div className="prompts-section">
-        <h2>Prompts</h2>
-        <div className="prompts-grid">
-          {promptsTemplates.map((prompt) => (
-            <PromptCard
-              key={prompt.id}
-              prompt={prompt}
-              onClick={handlePromptCardClick} // <-- 클릭 핸들러 전달
-              isSelected={prompt.id === selectedPromptCardId} // <-- 선택 상태 전달
-            />
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
