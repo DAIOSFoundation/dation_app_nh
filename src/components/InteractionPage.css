@@ -1,0 +1,220 @@
+/* src/components/InteractionPage.css */
+
+.interaction-page-container {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  /* align-items: center; <--- 이 줄은 이미 제거되었습니다. */
+  padding: 25px 30px 50px; /* 메인 컨테이너 자체의 여백 유지 */
+  overflow-y: auto; /* 페이지 내용이 넘칠 때 스크롤 가능 */
+}
+
+.interaction-loading, .interaction-error {
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.5rem;
+  color: var(--text-color-secondary);
+}
+
+.interaction-error {
+  color: #d9534f; /* 붉은색 에러 메시지 */
+  font-weight: 500;
+}
+
+.step-overlay-loading {
+    position: fixed; /* 뷰포트 전체를 덮음 */
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(255, 255, 255, 0.7); /* 반투명 흰색 배경 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2rem;
+    color: var(--accent-color);
+    z-index: 1000; /* 다른 요소 위에 표시 */
+    pointer-events: none; /* 클릭 이벤트 통과 */
+}
+
+
+.step-content {
+  background-color: var(--secondary-bg);
+  border-radius: 8px;
+  box-shadow: var(--shadow-light);
+  padding: 20px;
+  /* max-width: 1200px; <--- 이 줄은 제거되어 현재 부모의 100% 너비를 사용합니다. */
+  width: 100%; /* 부모의 너비를 100% 채우고 */
+  /* margin-left: auto; <--- 이 줄들은 제거되어 중앙 정렬이 아닌 왼쪽 정렬합니다. */
+  /* margin-right: auto; <--- 이 줄들은 제거되어 중앙 정렬이 아닌 왼쪽 정렬합니다. */
+  
+  margin-bottom: 20px; /* 다음 스텝과의 간격 */
+  
+  display: flex;        /* 내부 아이템들을 flexbox로 관리 */
+  flex-direction: column; /* 세로 방향으로 정렬 */
+  align-items: flex-start; /* 내부 아이템들을 왼쪽으로 정렬 */
+  gap: 15px;            /* 내부 아이템들 간의 간격 */
+}
+
+.step-content h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text-color-primary);
+  width: 100%; /* 부모 step-content의 100%를 사용 */
+}
+
+.step-content p {
+  font-size: 1rem;
+  color: var(--text-color-secondary);
+  line-height: 1.6;
+  margin-bottom: 15px;
+  width: 100%; /* 부모 step-content의 100%를 사용 */
+}
+
+/* InteractionPage의 테이블 스타일 (기존 style.css 내용 기반) */
+.styled-table {
+  width: 100%; /* 부모 (step-content)의 너비를 100% 채움 */
+  border-collapse: collapse;
+  margin: 20px 0; /* 이 마진은 .step-content의 gap 속성과 겹칠 수 있으므로 조정 고려 */
+  font-size: 0.9em;
+  font-family: 'Inter', sans-serif; /* React 앱의 폰트 사용 */
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.05); /* 더 부드러운 그림자 */
+  border-radius: 8px; /* 둥근 모서리 */
+  overflow: hidden; /* 모서리 둥글게 적용 */
+}
+
+.styled-table thead tr {
+  background-color: #F0F0F0; /* 회색 계열로 변경 */
+  color: var(--text-color-primary); /* 어두운 텍스트 색상으로 대비 */
+  text-align: left;
+}
+
+.styled-table th,
+.styled-table td {
+  padding: 20px 15px; /* <--- 셀 높이 조정을 위해 padding을 늘림 */
+  border: 1px solid var(--border-color); /* 테두리 색상 통일 */
+}
+
+.styled-table tbody tr {
+  border-bottom: 1px solid #dddddd;
+}
+
+.styled-table tbody tr:nth-of-type(even) {
+  background-color: var(--primary-bg); /* 연한 배경색 */
+}
+
+/* 폼 스타일 */
+.interaction-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%; /* 부모 (step-content)의 너비를 100% 채움 */
+  /* max-width: 500px; <--- 이 줄은 제거되었습니다. */
+  /* margin: 20px auto; <--- 이 줄은 제거되었습니다. */
+  margin-top: 20px; /* 상단 여백 */
+  margin-bottom: 20px; /* 하단 여백 */
+  padding: 20px;
+  background-color: var(--secondary-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow-light);
+}
+
+.interaction-form .form-group {
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  width: 100%; /* 폼 그룹도 100% 너비 사용 */
+}
+
+.interaction-form label {
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: var(--text-color-primary);
+}
+
+.interaction-form input[type="text"],
+.interaction-form input[type="date"],
+.interaction-form textarea {
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%; /* 입력 필드도 100% 너비 사용 */
+}
+
+.interaction-form input[type="text"]:focus,
+.interaction-form input[type="date"]:focus,
+.interaction-form textarea:focus {
+  border-color: var(--accent-color);
+}
+
+.interaction-form textarea {
+  resize: vertical; /* 수직 방향으로만 크기 조절 가능 */
+  min-height: 50px;
+}
+
+.interaction-form input[type="file"] {
+  padding: 8px 0; /* 파일 입력 필드는 패딩 다르게 */
+  width: 100%; /* 파일 입력 필드도 100% 너비 사용 */
+}
+
+.interaction-form .file-preview {
+    font-size: 0.8em;
+    color: var(--text-color-secondary);
+    margin-top: 5px;
+    background-color: var(--primary-bg);
+    padding: 5px 10px;
+    border-radius: 4px;
+    border: 1px dashed var(--border-color);
+    word-break: break-all; /* 긴 텍스트 줄바꿈 */
+    width: 100%; /* 파일 미리보기도 100% 너비 사용 */
+}
+
+
+.interaction-form button[type="submit"] {
+  background-color: var(--accent-color);
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color 0.2s;
+  align-self: flex-start; /* 버튼을 왼쪽으로 정렬 */
+  margin-top: 10px; /* 상단 여백 */
+}
+
+.interaction-form button[type="submit"]:hover {
+  background-color: #0056b3;
+}
+
+/* Next 버튼 스타일 */
+.step-content button {
+  background-color: var(--accent-color);
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color 0.2s;
+  margin-top: 20px; /* 버튼 위 여백 */
+  align-self: flex-start; /* Next 버튼도 왼쪽으로 정렬 */
+}
+
+.step-content button:hover {
+  background-color: #0056b3;
+}
+
+.error-message {
+  color: #dc3545; /* 부트스트랩 danger 색상 */
+  font-weight: 500;
+  margin-top: 10px;
+}

@@ -1,59 +1,53 @@
 /* src/components/RightSidebar.css */
 .right-sidebar {
+  /* position: absolute; <--- 이 줄을 제거 */
+  /* right: 0; <--- 이 줄도 제거 */
+  
+  width: 0; /* 기본적으로 닫힌 상태 (너비 0) */
   background-color: var(--secondary-bg);
   box-shadow: var(--shadow-medium);
   display: flex;
   flex-direction: column;
-  height: 100vh; /* 전체 높이 */
-  flex-shrink: 0; /* 이 요소는 내용에 따라 줄어들지 않음 */
-  width: 0; /* 기본적으로 숨겨진 상태 */
-  padding: 0; /* 닫혔을 때 패딩 숨김 */
-  overflow: hidden; /* 닫혔을 때 내용 숨김 */
-  transition: width 0.3s ease, padding 0.3s ease; /* width와 padding 전환 애니메이션 */
-  /* --- 변경된 부분 끝 --- */
+  padding: 0; /* padding은 sidebar-header와 sidebar-content에서 관리 */
+  /* top: 0; <--- 이 줄도 제거 (flex flow 내에 있으므로 필요 없음) */
+  height: 100vh; /* 앱 컨테이너의 높이를 따라감 */
+  z-index: 100; /* 콘텐츠 위로 올라오도록 (필요 시) */
+  /* transform: translateX(100%); <--- 이 줄도 제거 */
+  transition: width 0.3s ease; /* 너비 애니메이션을 위한 트랜지션 */
+  overflow: hidden; /* 내용이 넘치면 숨김 */
+  flex-shrink: 0; /* 이 요소는 줄어들지 않음 */
 }
 
 .right-sidebar.open {
-  width: 350px; /* 열렸을 때 너비 */
-  padding: 20px 15px; /* 열렸을 때 패딩 복구 */
-  overflow-y: auto; /* 열렸을 때 스크롤 가능 */
+  width: 300px; /* 열렸을 때 너비 설정 */
+  /* box-shadow: var(--shadow-medium); <--- 열렸을 때만 그림자를 다시 적용하거나, 아니면 항상 적용 */
 }
 
-/* 우측 사이드바 헤더 (제목과 닫기 아이콘 포함) */
-.sidebar-header-right {
+/* 새로 추가된 사이드바 헤더 스타일 (이전과 동일) */
+.sidebar-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--border-color); /* 구분선 추가 */
-  padding-bottom: 10px; /* 구분선 아래 패딩 */
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
 }
 
-.sidebar-header-right h3 {
-  margin: 0; /* h3의 기본 마진 제거 */
-  font-size: 1.2rem;
+.sidebar-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
   color: var(--text-color-primary);
-}
-
-/* 닫기 아이콘 스타일 */
-.close-sidebar-icon {
-  width: 24px;
-  height: 24px;
-  cursor: pointer;
-  opacity: 0.7;
-  transition: opacity 0.2s;
-}
-
-.close-sidebar-icon:hover {
-  opacity: 1;
 }
 
 .sidebar-content {
-  padding: 10px;
+  flex-grow: 1;
+  padding: 20px;
   color: var(--text-color-primary);
+  overflow-y: auto;
 }
 
-.sidebar-content h3 { /* 이 h3 스타일은 위 sidebar-header-right h3에 의해 오버라이드될 수 있음 */
+.sidebar-content h3 {
   margin-bottom: 15px;
   font-size: 1.2rem;
 }

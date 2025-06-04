@@ -1,3 +1,4 @@
+// src/components/LeftSidebar.jsx
 import React from 'react';
 import './LeftSidebar.css';
 import CircleAvatar from '../assets/Circle Avatar.png';
@@ -6,21 +7,14 @@ import MessageIcon from '../assets/Message.png';
 import ElementsIcon from '../assets/elements.png';
 import ReactIcon from '../assets/React.png';
 
-// 메뉴 아이템 데이터를 배열로 정의
-const menuItems = [
-  { name: 'General', icon: MessageIcon },
-  { name: 'Interaction', icon: ElementsIcon },
-  { name: 'Make Prompt', icon: ReactIcon },
-];
-
-function LeftSidebar({ isOpen, chatHistory, activeMenuItem, setActiveMenuItem }) { // props에 activeMenuItem 추가
+// selectedMenu와 setSelectedMenu props를 추가
+function LeftSidebar({ isOpen, toggleSidebar, chatHistory, selectedMenu, setSelectedMenu }) {
   const handleSettingsClick = () => {
     window.open('https://banya.ai', '_blank');
   };
 
   return (
     <div className={`left-sidebar ${isOpen ? 'open' : 'closed'}`}>
-      {/* Sidebar Header */}
       <div className="sidebar-header">
         <div className="profile-section">
           <img src={CircleAvatar} alt="Profile Avatar" className="profile-avatar" />
@@ -35,21 +29,30 @@ function LeftSidebar({ isOpen, chatHistory, activeMenuItem, setActiveMenuItem })
         />
       </div>
 
-      {/* Main Menu */}
       <nav className="main-menu">
-        {menuItems.map((item) => (
-          <div
-            key={item.name}
-            className={`menu-item ${activeMenuItem === item.name ? 'active' : ''}`} // active 클래스 동적 적용
-            onClick={() => setActiveMenuItem(item.name)} // 클릭 시 activeMenuItem 업데이트
-          >
-            <img src={item.icon} alt={item.name} />
-            <span>{item.name}</span>
-          </div>
-        ))}
+        <div
+          className={`menu-item ${selectedMenu === 'General' ? 'selected' : ''}`}
+          onClick={() => setSelectedMenu('General')}
+        >
+          <img src={MessageIcon} alt="General" />
+          <span>General</span>
+        </div>
+        <div
+          className={`menu-item ${selectedMenu === 'Interaction' ? 'selected' : ''}`}
+          onClick={() => setSelectedMenu('Interaction')}
+        >
+          <img src={ElementsIcon} alt="Interaction" />
+          <span>Interaction</span>
+        </div>
+        <div
+          className={`menu-item ${selectedMenu === 'Make Prompt' ? 'selected' : ''}`}
+          onClick={() => setSelectedMenu('Make Prompt')}
+        >
+          <img src={ReactIcon} alt="Make Prompt" />
+          <span>Make Prompt</span>
+        </div>
       </nav>
 
-      {/* Chat History */}
       <div className="chat-history-section">
         <div className="chat-history-header">
           <span>CHAT HISTORY</span>
