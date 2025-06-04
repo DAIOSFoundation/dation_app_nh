@@ -1,17 +1,9 @@
 // src/components/MainContent.jsx
-
 import React, { useRef, useEffect, useState } from 'react';
 import './MainContent.css';
 import PromptCard from './PromptCard';
-import PromptBoxIcon from '../assets/Prompt Box.png';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-
-// --- 추가: react-markdown 및 플러그인 임포트 ---
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm'; // GitHub Flavored Markdown (테이블, 체크박스 등)
-import rehypeRaw from 'rehype-raw'; // HTML을 안전하게 렌더링 (주의: XSS 공격 위험 고려)
-// --- 추가 끝 ---
-
+import InputBox from './InputBox';
 
 const API_KEY = import.meta.env.VITE_MAIN_LLM_API_KEY;
 const genAI = new GoogleGenerativeAI(API_KEY);
@@ -19,32 +11,28 @@ const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
 function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates }) {
   const messagesEndRef = useRef(null);
+  const inputRef = useRef(null); // <-- 새로운 useRef 추가
   const [isLoading, setIsLoading] = useState(false);
-  const inputRef = useRef(null);
 
-  // 대화 스크롤을 항상 최하단으로 유지
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   useEffect(() => {
     scrollToBottom();
-  }, [chatHistory]);
-
-  // isLoading 상태 변경 시 input에 포커스 설정
-  useEffect(() => {
-    if (!isLoading && inputRef.current) {
-      inputRef.current.focus();
+    // 컴포넌트 마운트 시 또는 채팅 기록 변경 시 입력창에 포커스
+    if (!isLoading) { // 로딩 중이 아닐 때만 포커스
+      inputRef.current?.focus();
     }
-  }, [isLoading]);
+  }, [chatHistory, isLoading]); // isLoading 의존성 추가
 
   const handleSendMessage = async () => {
     if (currentPromptInput.trim() === '' || isLoading) return;
 
     const userMessage = { role: 'user', content: currentPromptInput.trim() };
     setChatHistory((prev) => [...prev, userMessage]);
-    setCurrentPromptInput(''); // 입력 필드 초기화
-    setIsLoading(true); // 로딩 시작
+    setCurrentPromptInput('');
+    setIsLoading(true);
 
     try {
       const result = await model.generateContent(currentPromptInput.trim());
@@ -56,20 +44,15 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
       console.error('Error calling Gemini API:', error);
       setChatHistory((prev) => [...prev, { role: 'model', content: '죄송합니다. 메시지를 처리하는 데 문제가 발생했습니다. 다시 시도해 주세요.' }]);
     } finally {
-      setIsLoading(false); // 로딩 종료
-    }
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) { // Shift+Enter는 줄 바꿈으로 사용
-      e.preventDefault(); // 기본 엔터 동작 방지
-      handleSendMessage();
+      setIsLoading(false);
+      // 메시지 전송 후 포커스 설정
+      inputRef.current?.focus(); // <-- 이 부분을 추가
     }
   };
 
   return (
     <div className="main-content-container">
-      <div className="welcome-section">
+      <div className="welcome-section card">
         <h1>Welcome back, Beyondai.</h1>
         <p>Increase your performance with fine-tuned LLM.</p>
       </div>
@@ -83,18 +66,7 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
           chatHistory.map((msg, index) => (
             <div key={index} className={`chat-message ${msg.role}`}>
               <div className="message-bubble">
-                {/* --- 변경된 부분: ReactMarkdown으로 메시지 렌더링 --- */}
-                {msg.role === 'model' ? ( // 모델의 메시지만 마크다운 렌더링
-                  <ReactMarkdown
-                    remarkPlugins={[remarkGfm]}
-                    rehypePlugins={[rehypeRaw]}
-                  >
-                    {msg.content}
-                  </ReactMarkdown>
-                ) : (
-                  msg.content // 사용자 메시지는 일반 텍스트
-                )}
-                {/* --- 변경된 부분 끝 --- */}
+                {msg.content}
               </div>
             </div>
           ))
@@ -102,30 +74,21 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
         {isLoading && (
           <div className="chat-message model loading">
             <div className="message-bubble loading-dots">
-              <span></span>
-              <span></span>
-              <span></span>
+              <span></span><span></span><span></span>
             </div>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="prompt-input-box">
-        <textarea
-          ref={inputRef}
-          placeholder={isLoading ? "응답을 기다리는 중..." : "How can I help you?"}
-          value={currentPromptInput}
-          onChange={(e) => setCurrentPromptInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          rows="1"
-          className="prompt-textarea"
-          disabled={isLoading}
-        ></textarea>
-        <button onClick={handleSendMessage} className="send-button" disabled={isLoading}>
-          <img src={PromptBoxIcon} alt="Send" />
-        </button>
-      </div>
+      <InputBox
+        value={currentPromptInput}
+        onChange={(e) => setCurrentPromptInput(e.target.value)}
+        onSend={handleSendMessage}
+        isLoading={isLoading}
+        placeholder="How can I help you?"
+        inputRef={inputRef}
+      />
 
       <div className="prompts-section">
         <h2>Prompts</h2>

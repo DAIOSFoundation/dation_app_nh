@@ -218,3 +218,11 @@
   font-weight: 500;
   margin-top: 10px;
 }
+
+.interaction-page-container > .custom-prompt-input-box { /* InteractionPage의 자식인 InputBox에만 적용 */
+    width: 100%; /* 부모(interaction-page-container)의 너비에 맞춤 */
+    max-width: 1200px; /* InteractionPage의 step-content와 동일한 max-width */
+    margin-top: 20px; /* 위의 컨텐츠와의 간격 */
+    margin-left: auto; /* 중앙 정렬 */
+    margin-right: auto; /* 중앙 정렬 */
+}
