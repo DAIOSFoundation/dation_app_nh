@@ -57,3 +57,28 @@
 .icon-button:hover {
   opacity: 1;
 }
+
+/* src/components/TopHeader.css */
+
+/* ... (기존 스타일 유지) ... */
+
+.icon-button {
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s, transform 0.3s ease; /* transform 트랜지션 추가 */
+}
+
+.icon-button:hover {
+  opacity: 1;
+}
+
+/* 좌측 사이드바 토글 아이콘 회전 */
+.icon-button.rotate-open {
+  transform: rotate(0deg); /* 열린 상태에서는 기본 각도 */
+}
+
+.icon-button.rotate-closed {
+  transform: rotate(180deg); /* 닫힌 상태에서는 180도 회전 */
+}

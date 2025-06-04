@@ -1,11 +1,11 @@
 // src/components/TopHeader.jsx
 import React from 'react';
 import './TopHeader.css';
-import SidebarLeftIcon from '../assets/Sidebar Left.png';
-import SidebarRightIcon from '../assets/Sidebar Right.png';
+import SidebarLeftIcon from '../assets/Sidebar Left.png'; // 좌측 사이드바 토글 아이콘 임포트
+import SidebarRightIcon from '../assets/Sidebar Right.png'; // 우측 사이드바 토글 아이콘 임포트
 
-// isRightSidebarOpen prop을 추가
-function TopHeader({ selectedLLM, setSelectedLLM, toggleRightSidebar, isRightSidebarOpen }) {
+// isLeftSidebarOpen과 toggleLeftSidebar prop 추가
+function TopHeader({ selectedLLM, setSelectedLLM, toggleRightSidebar, isRightSidebarOpen, toggleLeftSidebar, isLeftSidebarOpen }) {
   const llmModels = [
     'Banya Gemma 27B Tuned',
     'Banya Code 8B Tuned',
@@ -14,8 +14,14 @@ function TopHeader({ selectedLLM, setSelectedLLM, toggleRightSidebar, isRightSid
   return (
     <header className="top-header">
       <div className="header-left">
-        {/* Left sidebar toggle icon (현재 UI에서 사용되지 않음) */}
-        {/* <img src={SidebarLeftIcon} alt="Toggle Left Sidebar" className="icon-button" onClick={toggleLeftSidebar} /> */}
+        {/* 좌측 사이드바 토글 아이콘 활성화 및 회전 클래스 추가 */}
+        <img
+          src={SidebarLeftIcon}
+          alt="Toggle Left Sidebar"
+          className={`icon-button ${isLeftSidebarOpen ? 'rotate-open' : 'rotate-closed'}`}
+          onClick={toggleLeftSidebar}
+          title="Toggle Left Sidebar"
+        />
         <span className="playground-text">Playground</span>
         <select
           value={selectedLLM}

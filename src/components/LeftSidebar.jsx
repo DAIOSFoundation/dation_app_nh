@@ -7,14 +7,14 @@ import MessageIcon from '../assets/Message.png';
 import ElementsIcon from '../assets/elements.png';
 import ReactIcon from '../assets/React.png';
 
-// selectedMenu와 setSelectedMenu props를 추가
-function LeftSidebar({ isOpen, toggleSidebar, chatHistory, selectedMenu, setSelectedMenu }) {
+// toggleSidebar prop을 제거 (이전에는 App에서 전달했지만, 이제 TopHeader에서만 토글)
+function LeftSidebar({ isOpen, chatHistory, selectedMenu, setSelectedMenu }) {
   const handleSettingsClick = () => {
     window.open('https://banya.ai', '_blank');
   };
 
   return (
-    <div className={`left-sidebar ${isOpen ? 'open' : 'closed'}`}>
+    <div className={`left-sidebar ${isOpen ? 'open' : 'closed'}`}> {/* <-- isOpen prop 사용은 유지 */}
       <div className="sidebar-header">
         <div className="profile-section">
           <img src={CircleAvatar} alt="Profile Avatar" className="profile-avatar" />

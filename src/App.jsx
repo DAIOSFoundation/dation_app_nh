@@ -8,8 +8,8 @@ import RightSidebar from './components/RightSidebar';
 import InteractionPage from './components/InteractionPage';
 
 function App() {
-  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
-  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
+  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true); // 좌측 사이드바 상태
+  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false); // 우측 사이드바 상태
   const [selectedLLM, setSelectedLLM] = useState('Banya Gemma 27B Tuned');
   const [chatHistory, setChatHistory] = useState([]);
   const [currentPromptInput, setCurrentPromptInput] = useState('');
@@ -30,21 +30,26 @@ function App() {
   ];
 
   return (
-    <div className="app-container">
+    <div className="app-container"> {/* App.css에 display: flex; 적용되어야 함 */}
       <LeftSidebar
         isOpen={isLeftSidebarOpen}
-        toggleSidebar={() => setIsLeftSidebarOpen(!isLeftSidebarOpen)}
+        // LeftSidebar 자체는 외부에서 토글되지 않으므로, toggleSidebar prop은 필요 없습니다.
+        // 다만, 내부에서 닫는 버튼을 추가할 경우 이 prop을 넘겨줄 수 있습니다.
         chatHistory={mockChatHistory}
         selectedMenu={selectedMenu}
         setSelectedMenu={setSelectedMenu}
       />
 
-      <div className={`main-content-area ${isLeftSidebarOpen ? '' : 'sidebar-closed'}`}>
+      {/* main-content-area에서 sidebar-closed 클래스 제거: flexbox가 너비를 자동으로 조절합니다. */}
+      <div className="main-content-area">
         <TopHeader
           selectedLLM={selectedLLM}
           setSelectedLLM={setSelectedLLM}
           toggleRightSidebar={() => setIsRightSidebarOpen(!isRightSidebarOpen)}
           isRightSidebarOpen={isRightSidebarOpen}
+          // 좌측 사이드바 토글 관련 prop 추가
+          toggleLeftSidebar={() => setIsLeftSidebarOpen(!isLeftSidebarOpen)}
+          isLeftSidebarOpen={isLeftSidebarOpen}
         />
         {selectedMenu === 'General' && (
           <MainContent
@@ -60,7 +65,6 @@ function App() {
         )}
       </div>
 
-      {/* RightSidebar 컴포넌트에 toggleSidebar prop 추가 */}
       <RightSidebar
         isOpen={isRightSidebarOpen}
         toggleSidebar={() => setIsRightSidebarOpen(!isRightSidebarOpen)}
