@@ -1,55 +1,45 @@
 // src/components/InteractionPage.jsx
-import React, { useState, useEffect, useRef, useCallback } from 'react'; // useCallback 임포트 추가
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './InteractionPage.css';
 import { mockApi } from '../api/mockApi';
 import InputBox from './InputBox';
+import LightbulbIcon from '../assets/lightbulb.png'; // 전구 아이콘 임포트 (만약 없다면 추가 필요)
 
 function InteractionPage() {
-  const [layoutData, setLayoutData] = useState([]); // LLM에서 받은 동적 레이아웃 데이터 (현재 워크플로우 전체)
-  const [currentStepIndex, setCurrentStepIndex] = useState(null); // 현재 렌더링할 스텝의 layoutData 내 인덱스
-  const [currentStepContent, setCurrentStepContent] = useState(null); // 동적 렌더링된 스텝 내용
-  const [isLoadingStep, setIsLoadingStep] = useState(false); // 스텝 로딩 중 (API 호출 시)
-  const [error, setError] = useState(null); // 에러 메시지
+  const [layoutData, setLayoutData] = useState([]);
+  const [currentStepIndex, setCurrentStepIndex] = useState(null);
+  const [currentStepContent, setCurrentStepContent] = useState(null);
+  const [isLoadingStep, setIsLoadingStep] = useState(false);
+  const [error, setError] = useState(null);
 
-  const [llmExplanation, setLlmExplanation] = useState(""); // LLM의 자연어 설명
-  const [interactionChatHistory, setInteractionChatHistory] = useState([]); // 사용자-LLM 대화 기록
-  const [interactionInput, setInteractionInput] = useState(''); // 현재 입력 필드
-  const [isSendingInteraction, setIsSendingInteraction] = useState(false); // 입력 전송 로딩 상태 (LLM 호출 시)
-  const interactionInputRef = useRef(null); // 입력창 포커스용 ref
-  const chatDisplayRef = useRef(null); // 채팅 기록 스크롤용 ref
-
-
-  // 컴포넌트 마운트 시 최초 메시지 표시 및 입력창 포커스
-  useEffect(() => {
-    setInteractionChatHistory([{ role: 'model', content: '원하는 Task를 말씀해 보세요.' }]);
-    interactionInputRef.current?.focus();
-  }, []);
-
-  // 채팅 기록이 업데이트될 때마다 스크롤을 최하단으로 이동
-  useEffect(() => {
-    chatDisplayRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [interactionChatHistory, currentStepContent]);
+  const [llmExplanation, setLlmExplanation] = useState(""); // LLM의 자연어 설명 (상단 고정 알림용)
+  const [interactionChatHistory, setInteractionChatHistory] = useState([]); // 워크플로우 관련 모델 메시지 기록
+  const [interactionInput, setInteractionInput] = useState('');
+  const [isSendingInteraction, setIsSendingInteraction] = useState(false);
+  const interactionInputRef = useRef(null);
+  const chatDisplayRef = useRef(null);
 
 
   // 워크플로우 완료 시 상태 초기화 및 메시지 추가 함수
+  // 이 함수는 다른 함수에서 참조되므로, 먼저 선언합니다.
   const handleWorkflowComplete = useCallback((message) => {
-    setCurrentStepIndex(null); // 스텝 인덱스 초기화 (워크플로우 종료)
-    setLayoutData([]); // 레이아웃 데이터 초기화 (전체 워크플로우 초기화)
-    setInteractionChatHistory((prev) => [...prev, { role: 'model', content: message }]); // 완료 메시지 추가
-    setLlmExplanation(""); // LLM 설명도 초기화
-    setError(null); // 에러 상태도 초기화
-    interactionInputRef.current?.focus(); // 입력창에 포커스 되돌리기
-  }, []);
+    setCurrentStepIndex(null);
+    setLayoutData([]);
+    setInteractionChatHistory([]); // 워크플로우 완료 시 채팅 기록 전체 초기화
+    setLlmExplanation(message); // 워크플로우 완료/실패 메시지를 LLM 설명 형태로 표시
+    setError(null);
+    interactionInputRef.current?.focus();
+  }, []); // 의존성 추가
 
 
   // 현재 스텝의 내용을 가져와 렌더링
+  // 이 함수는 useEffect와 handleInteractionInputSend에서 참조되므로, 먼저 선언합니다.
   const fetchAndRenderStep = useCallback(async (step) => {
-    setIsLoadingStep(true); // API 호출 로딩 시작
+    setIsLoadingStep(true);
     setError(null);
 
     let renderedContent = null;
     
-    // API 호출이 정의된 경우
     if (step.api && step.api.url) {
       try {
         const urlPath = step.api.url;
@@ -57,20 +47,22 @@ function InteractionPage() {
 
         if (method === 'GET') {
           let apiResponse;
+          // setCurrentStepContent를 즉시 호출하여 로딩 메시지 보여줌
+          renderedContent = <div className="loading-message">로딩 중...</div>;
+          setCurrentStepContent( 
+              <div className="step-content">
+                  <h2>{step.process_name}</h2>
+                  <p>{step.description}</p>
+                  {renderedContent}
+              </div>
+          );
+
           if (urlPath === '/bom') apiResponse = await mockApi.getBom();
           else if (urlPath === '/sop') apiResponse = await mockApi.getSop();
           else if (urlPath === '/callback') {
-            // 콜백 스텝은 로딩 메시지 후 바로 응답 처리
-            renderedContent = <div className="loading-message">콜백 응답을 기다리는 중...</div>;
-            setCurrentStepContent( // 즉시 로딩 메시지 포함된 UI를 보여줌
-                <div className="step-content">
-                    <h2>{step.process_name}</h2>
-                    <p>{step.description}</p>
-                    {renderedContent}
-                </div>
-            );
             apiResponse = await mockApi.getCallback();
-            renderedContent = <p>응답: {apiResponse.message || '응답 메시지 없음'}</p>;
+            // Callback 스텝 완료 후 채팅 기록에 메시지 추가 (선택 사항)
+            setInteractionChatHistory((prev) => [...prev, { role: 'model', content: apiResponse.message || '콜백이 완료되었습니다.' }]);
           } else {
             throw new Error(`Unsupported GET API: ${urlPath}`);
           }
@@ -86,7 +78,6 @@ function InteractionPage() {
                   const json = await mockApi.postSend(formData);
                   setInteractionChatHistory((prev) => [...prev, { role: 'model', content: `POST 요청 완료: ${json.message || '응답 메시지 없음'}` }]);
                   
-                  // PostForm 제출 후 다음 스텝으로 이동
                   const nextStepConfig = step.next_step && step.next_step.length > 0 ? step.next_step[0] : null;
                   if (nextStepConfig && nextStepConfig.step_id !== null) {
                     const nextIdx = layoutData.findIndex(s => s.step_id === nextStepConfig.step_id);
@@ -111,7 +102,6 @@ function InteractionPage() {
               }}
             />
           );
-          // PostForm 컴포넌트 자체가 렌더링되므로, 이 경우 setCurrentStepContent는 PostForm을 포함합니다.
         } else {
           throw new Error(`Unsupported API method or URL: ${method} ${urlPath}`);
         }
@@ -119,10 +109,9 @@ function InteractionPage() {
         setError(`API request failed: ${err.message}`);
         renderedContent = <p className="error-message">API 호출 중 오류가 발생했습니다: {err.message}</p>;
         setInteractionChatHistory((prev) => [...prev, { role: 'model', content: `API 오류: ${err.message}` }]);
-        handleWorkflowComplete("워크플로우가 실패로 종료되었습니다."); // 오류 시 워크플로우 종료
+        handleWorkflowComplete("워크플로우가 실패로 종료되었습니다.");
       }
     } else if (step.data) {
-      // API 호출 없이 data 필드만 있는 경우 (e.g., step_id 3: 종료)
       if (step.step_id === 3) { // '종료' 스텝의 경우
         renderedContent = (
             <div>
@@ -130,18 +119,17 @@ function InteractionPage() {
                 {step.data && step.data.length > 0 && Array.isArray(step.data) && <p>Reference Data: {step.data.join(', ')}</p>}
             </div>
         );
-      } else { // 그 외 API 없이 data가 있는 경우 (예: 설명성 데이터)
-        renderedContent = renderData(step.data); // data를 직접 렌더링
+      } else {
+        renderedContent = renderData(step.data);
       }
     }
     
-    // 최종 스텝 컨텐츠 설정
+    // 최종 스텝 컨텐츠 설정 (PostForm은 여기서 바로 렌더링되도록 합니다.)
     setCurrentStepContent(
         <div className="step-content">
             <h2>{step.process_name}</h2>
             <p>{step.description}</p>
             {renderedContent}
-            {/* Next 버튼은 현재 스텝이 POST 폼이 아니고 다음 스텝이 있는 경우에만 표시 */}
             {!(step.api && step.api.method === 'POST') && 
              step.next_step && step.next_step.length > 0 && step.next_step[0].step_id !== null && (
                 <button onClick={() => {
@@ -162,47 +150,56 @@ function InteractionPage() {
   }, [layoutData, handleWorkflowComplete]); // useCallback 의존성 추가
 
 
+  // 컴포넌트 마운트 시 입력창 포커스 (최초 로딩 메시지 제거)
+  useEffect(() => {
+    interactionInputRef.current?.focus();
+  }, []);
+
+  // 채팅 기록이 업데이트될 때마다 스크롤을 최하단으로 이동
+  useEffect(() => {
+    chatDisplayRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [interactionChatHistory, currentStepContent]);
+
+
   // layoutData (전체 워크플로우) 또는 currentStepIndex 변경 시 스텝 렌더링
   useEffect(() => {
     // layoutData가 있고, currentStepIndex가 유효하며, 해당 인덱스의 스텝이 존재할 때만 렌더링
     if (layoutData.length > 0 && currentStepIndex !== null && currentStepIndex < layoutData.length) {
         const stepToRender = layoutData[currentStepIndex];
         fetchAndRenderStep(stepToRender);
-    } else if (layoutData.length === 0 && currentStepIndex === null && !isSendingInteraction) {
+    } else if (layoutData.length === 0 && currentStepIndex === null && !isSendingInteraction && !isLoadingStep) {
         // LLM 응답 후 워크플로우가 없거나 (예: 이해 못 함), 워크플로우 완료/종료 시
         // 이전에 렌더링된 content를 비웁니다.
         setCurrentStepContent(null); 
     }
-  }, [currentStepIndex, layoutData, fetchAndRenderStep, isSendingInteraction]); // isSendingInteraction 의존성 추가
+  }, [currentStepIndex, layoutData, fetchAndRenderStep, isSendingInteraction, isLoadingStep]);
 
 
   // 사용자 입력 전송 (LLM 호출)
   const handleInteractionInputSend = async () => {
     if (interactionInput.trim() === '' || isSendingInteraction || isLoadingStep) return;
 
-    // 새로운 Task 시작 시 이전 채팅 기록 및 동적 UI 초기화
-    setInteractionChatHistory([]); // <--- 채팅 기록 초기화
-    setLlmExplanation("");
+    // 새로운 Task 시작 시 이전 모든 상태 초기화
+    setInteractionChatHistory([]); // 채팅 기록 초기화
+    setLlmExplanation(""); // 이전 LLM 설명 초기화
     setLayoutData([]);
     setCurrentStepIndex(null);
     setCurrentStepContent(null);
     setError(null);
     
-    const userMessage = { role: 'user', content: interactionInput.trim() };
-    setInteractionChatHistory((prev) => [...prev, userMessage]); // 사용자 메시지 추가
-    setInteractionInput(''); // 입력창 비우기
-    setIsSendingInteraction(true); // 로딩 시작
+    // 사용자 메시지는 chatHistory에 추가하지 않음
+    setInteractionInput('');
+    setIsSendingInteraction(true);
 
     try {
-      const response = await mockApi.getFineTunedLLMResponse(userMessage.content);
+      const response = await mockApi.getFineTunedLLMResponse(interactionInput.trim());
       
       const llmResponseContent = response.explanation;
       const receivedLayout = response.layout; // 이제 항상 전체 fixedLayoutData
       const initialStepId = response.initialStepId; // 시작할 스텝의 ID
 
-      // LLM 응답을 대화 기록에 추가
-      setInteractionChatHistory((prev) => [...prev, { role: 'model', content: llmResponseContent }]);
-      setLlmExplanation(llmResponseContent); // LLM 설명 상태 업데이트
+      // LLM 응답을 LLM 설명 상태에 저장 (알림 메시지용)
+      setLlmExplanation(llmResponseContent);
 
       if (receivedLayout && receivedLayout.length > 0 && initialStepId !== null) {
         setLayoutData(receivedLayout); // LLM에서 받은 전체 레이아웃 데이터 저장
@@ -215,18 +212,18 @@ function InteractionPage() {
           handleWorkflowComplete("LLM 응답 오류: 워크플로우를 시작할 수 없습니다.");
         }
       } else {
-        setLayoutData([]); // 레이아웃 없음
-        setCurrentStepIndex(null); // 스텝 인덱스 없음
-        // 이 경우 llmExplanation만 표시됨.
+        // LLM이 레이아웃을 반환하지 않았거나, 시작 스텝 ID를 찾을 수 없는 경우 (llmExplanation만 표시)
+        setLayoutData([]);
+        setCurrentStepIndex(null);
       }
 
     } catch (err) {
       console.error("Error calling fine-tuned LLM API:", err);
       setError(`LLM 응답 오류: ${err.message}`);
-      setInteractionChatHistory((prev) => [...prev, { role: 'model', content: '죄송합니다. LLM 응답 처리 중 문제가 발생했습니다.' }]);
+      setLlmExplanation('죄송합니다. LLM 응답 처리 중 문제가 발생했습니다.'); // 오류 메시지도 LLM 설명 형태로
     } finally {
-      setIsSendingInteraction(false); // 로딩 종료
-      interactionInputRef.current?.focus(); // 전송 후 포커스
+      setIsSendingInteraction(false);
+      interactionInputRef.current?.focus();
     }
   };
 
@@ -260,7 +257,15 @@ function InteractionPage() {
       {isLoadingStep && <div className="step-overlay-loading">로딩 중...</div>}
       {isSendingInteraction && <div className="step-overlay-loading">LLM 응답 대기 중...</div>}
 
-      {/* 대화 기록 표시 영역 */}
+      {/* LLM Explanation (고정 알림 메시지) */}
+      {llmExplanation && !isSendingInteraction && !isLoadingStep && (
+          <div className="llm-notification-wrapper">
+              <img src={LightbulbIcon} alt="Info" className="llm-notification-icon" />
+              <p className="llm-notification-message">{llmExplanation}</p>
+          </div>
+      )}
+
+      {/* 워크플로우 관련 모델 메시지 표시 영역 (이제 사용자 메시지는 표시 안 함) */}
       <div className="interaction-chat-history-display">
         {interactionChatHistory.map((msg, index) => (
           <div key={index} className={`chat-message ${msg.role}`}>

@@ -104,7 +104,6 @@ export const mockApi = {
     getLayout: async () => {
         // 이 함수는 InteractionPage에서 더 이상 직접적으로 사용되지 않습니다.
         // getFineTunedLLMResponse가 동적으로 layout을 제공합니다.
-        // 하지만 기존 General Page의 LayoutData가 필요할 경우를 대비하여 유지할 수 있습니다.
         return new Promise(resolve => {
             setTimeout(() => {
                 resolve({ success: true, data: fixedLayoutData });

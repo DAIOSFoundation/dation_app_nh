@@ -4,7 +4,6 @@
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  /* align-items: center; <--- 이 줄은 이미 제거되었습니다. */
   padding: 25px 30px 50px; /* 메인 컨테이너 자체의 여백 유지 */
   overflow-y: auto; /* 페이지 내용이 넘칠 때 스크롤 가능 */
 }
@@ -72,6 +71,38 @@
   line-height: 1.6;
   margin-bottom: 15px;
   width: 100%; /* 부모 step-content의 100%를 사용 */
+}
+
+/* LLM 알림 메시지 스타일 (수정된 부분) */
+.llm-notification-wrapper {
+  max-width: 800px;
+  width: 100%;
+  margin: 20px auto;
+  margin-bottom: 50px; /* <--- 아래쪽 마진 50px 추가 */
+  padding: 15px 20px;
+  background-color: #e6f7ff;
+  border: 1px solid #91d5ff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: flex-start; /* 아이콘과 텍스트 상단 정렬 유지 */
+  gap: 15px; /* 아이콘과 텍스트 사이 간격 유지 */
+  color: #1890ff;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.llm-notification-icon {
+  width: 20px; /* <--- 아이콘 크기 24px -> 20px로 조정 */
+  height: 20px; /* <--- 아이콘 크기 24px -> 20px로 조정 */
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.llm-notification-message {
+  margin: 0;
+  flex-grow: 1;
+  font-weight: 500;
 }
 
 /* InteractionPage의 테이블 스타일 (기존 style.css 내용 기반) */
