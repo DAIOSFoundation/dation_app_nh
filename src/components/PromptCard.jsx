@@ -1,10 +1,14 @@
+// src/components/PromptCard.jsx
 import React from 'react';
-import './PromptCard.css';
+import './PromptCard.css'; // CSS 임포트 확인
 import CalendarIcon from '../assets/cal icon.png';
 
-function PromptCard({ prompt }) {
+function PromptCard({ prompt, onClick, isSelected }) {
   return (
-    <div className="prompt-card card">
+    <div
+      className={`prompt-card ${isSelected ? 'selected' : ''}`} // <-- 'card' 클래스 제거
+      onClick={() => onClick(prompt.id)}
+    >
       <h3>{prompt.title}</h3>
       <p>{prompt.description}</p>
       <div className="prompt-footer">

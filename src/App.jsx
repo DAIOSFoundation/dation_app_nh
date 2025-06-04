@@ -39,7 +39,7 @@ function App() {
       description: '최근 주문 내역을 조회하는 프롬프트입니다. [[insert prompt:주문 번호]]를 입력해주세요.'
     },
     {
-      id: 'gen-p4', title: '식당 예약 프롬프트 카드', date: getRandomDate(), author: 'System',
+      id: 'gen-p4', title: '식당 예약 프롬프트', date: getRandomDate(), author: 'System',
       description: '선호하는 식당과 날짜, 시간을 알려주시면 예약을 도와드립니다. [[insert prompt:예약 날짜]] [[insert prompt:예약 시간]] [[insert prompt:식당 이름]]'
     },
   ]), []); // 최초 렌더링 시에만 계산되도록 빈 의존성 배열
