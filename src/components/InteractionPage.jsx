@@ -6,7 +6,7 @@ import InputBox from './InputBox';
 import LightbulbIcon from '../assets/lightbulb.png';
 import { getGeminiIntent } from '../utils/geminiApi';
 
-function InteractionPage({ addApiCallLog }) {
+function InteractionPage({ addApiCallLog, selectedLLM }) {
   const [layoutData, setLayoutData] = useState([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(null);
   const [currentStepContent, setCurrentStepContent] = useState(null);
@@ -113,18 +113,16 @@ function InteractionPage({ addApiCallLog }) {
         if (method === 'GET') {
           let apiResponse;
           if (urlPath === '/bom') {
-            addApiCallLog('API', 'BOM 데이터 요청 중...');
+            addApiCallLog('Data', '관련 Data 를 분석 중입니다.');
             apiResponse = await mockApi.getBom();
-            addApiCallLog('API', 'BOM 데이터 수신 완료.');
           } else if (urlPath === '/sop') {
-            addApiCallLog('API', 'SOP 데이터 요청 중...');
+            addApiCallLog('Data', '관련 Data 를 분석 중입니다.');
             apiResponse = await mockApi.getSop();
-            addApiCallLog('API', 'SOP 데이터 수신 완료.');
           } else if (urlPath === '/callback') {
             addApiCallLog('API', '콜백 요청 중...');
             apiResponse = await mockApi.getCallback();
             addApiCallLog('API', '콜백 수신 완료.');
-            setInteractionChatHistory((prev) => [...prev, { role: 'model', content: apiResponse.message || '콜백이 완료되었습니다.' }]);
+            // Removed: setInteractionChatHistory((prev) => [...prev, { role: 'model', content: apiResponse.message || '콜백이 완료되었습니다.' }]);
           } else {
             throw new Error(`Unsupported GET API: ${urlPath}`);
           }
@@ -144,9 +142,8 @@ function InteractionPage({ addApiCallLog }) {
               onFormSubmit={async (formData) => {
                 setIsLoadingStep(true);
                 try {
-                  addApiCallLog('API', 'POST 데이터 전송 중...');
+                  addApiCallLog('API', 'Agent 가 파악한 API 를 호출합니다.');
                   const json = await mockApi.postSend(formData);
-                  addApiCallLog('API', 'POST 데이터 전송 완료.');
                   setInteractionChatHistory((prev) => [...prev, { role: 'model', content: `POST 요청 완료: ${json.message || '응답 메시지 없음'}` }]);
                   
                   const nextStepConfig = step.next_step && step.next_step.length > 0 ? step.next_step[0] : null;
@@ -178,7 +175,7 @@ function InteractionPage({ addApiCallLog }) {
       } catch (err) {
         addApiCallLog('API', `API 호출 실패: ${err.message}`);
         setError(`API request failed: ${err.message}`);
-        renderedContent = <p className="error-message">API 호출 중 오류가 발생했습니다: {err.message}</p>;
+        renderedContent = <p className="error-message">API 호출 중 오류가 발생했습니다: ${err.message}</p>;
         setInteractionChatHistory((prev) => [...prev, { role: 'model', content: `API 오류: ${err.message}` }]);
         handleWorkflowComplete("워크플로우가 실패로 종료되었습니다.");
       }
@@ -190,8 +187,10 @@ function InteractionPage({ addApiCallLog }) {
                 {step.data && step.data.length > 0 && Array.isArray(step.data) && <p>Reference Data: {step.data.join(', ')}</p>}
             </div>
         );
+        addApiCallLog('Data', `데이터 렌더링 완료: ${step.process_name} (Status: ${step.description})`);
       } else {
         renderedContent = renderData(step.data);
+        addApiCallLog('Data', `데이터 렌더링 완료: ${step.process_name}`);
       }
     }
     
@@ -244,10 +243,10 @@ function InteractionPage({ addApiCallLog }) {
     setIsSendingInteraction(true);
 
     try {
-        addApiCallLog('Gemini', 'LLM 의도 분석 시작...');
+        addApiCallLog('LLM', '제조 지식 에이전트 LLM 이 업무 절차를 분석 중입니다.'); // getLayout api 대신 LLM 시작 메시지
         const matchedIntentKey = await getGeminiIntent(userQuery, geminiIntentKeywords);
         console.log("Matched Intent Key from Gemini:", matchedIntentKey);
-        addApiCallLog('Gemini', `LLM 의도 분석 완료: ${matchedIntentKey}`);
+        addApiCallLog('Gemma', `LLM 의도 분석 완료: ${matchedIntentKey}`); // 기존 Gemini 로그는 유지
 
         let llmResponseExplanation = "";
         let initialStep = null;
@@ -271,6 +270,9 @@ function InteractionPage({ addApiCallLog }) {
             llmResponseExplanation = "죄송합니다. 요청하신 내용을 이해하지 못했습니다. 다른 방식으로 질문해 주시겠어요.";
         }
 
+        // 선택된 LLM 모델명을 explanation에 추가
+        llmResponseExplanation += ` (LLM: ${selectedLLM})`;
+
         setLlmExplanation(llmResponseExplanation);
 
         if (initialStep) {
@@ -289,7 +291,7 @@ function InteractionPage({ addApiCallLog }) {
 
     } catch (err) {
       console.error("Error processing intent or LLM API:", err);
-      addApiCallLog('Gemini', `LLM 의도 분석 실패: ${err.message}`);
+      addApiCallLog('Gemma', `LLM 의도 분석 실패: ${err.message}`);
       setError(`LLM 응답 오류: ${err.message}`);
       setLlmExplanation('죄송합니다. LLM 응답 처리 중 문제가 발생했습니다.');
     } finally {

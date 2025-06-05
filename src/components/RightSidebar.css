@@ -68,10 +68,8 @@
   padding: 20px 0;
 }
 
+/* Base style for all log items */
 .api-call-log-item {
-  background-color: #e6ffe6; /* 연한 초록색 배경 */
-  border: 1px solid #a8e6a8; /* 초록색 테두리 */
-  color: #2e8b57; /* 짙은 초록색 텍스트 */
   padding: 10px 15px;
   margin-bottom: 8px;
   border-radius: 8px;
@@ -81,40 +79,98 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 
   /* 애니메이션 */
-  opacity: 0;
-  transform: translateX(20px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
   animation: fade-in-right 0.4s ease-out forwards;
 }
 
 .api-call-log-item::before {
-  content: '>'; /* 화살표 아이콘 */
+  content: '▶'; /* 화살표 아이콘 변경 */
   font-weight: bold;
   margin-right: 8px;
-  color: #2e8b57; /* 아이콘 색상 */
   font-size: 1em;
   line-height: 1.2; /* 텍스트와 정렬 맞춤 */
+}
+
+/* LLM type (새로 추가) */
+.api-call-log-item.llm {
+  background-color: #ffe6e6; /* Light red for background */
+  border: 1px solid #ff9999;
+  color: #cc0000; /* Darker red for text */
+}
+.api-call-log-item.llm::before,
+.api-call-log-item.llm .log-timestamp,
+.api-call-log-item.llm .log-type {
+  color: #cc0000; /* Apply text color to specific elements */
+}
+
+
+/* LLM (Gemma) type */
+.api-call-log-item.gemma {
+  background-color: #e0faff; /* Lighter version of #7af5fa for background */
+  border: 1px solid #7af5fa;
+  color: #00838f; /* Darker shade for text */
+}
+.api-call-log-item.gemma::before,
+.api-call-log-item.gemma .log-timestamp,
+.api-call-log-item.gemma .log-type {
+  color: #00838f; /* Apply text color to specific elements */
+}
+
+/* Data type */
+.api-call-log-item.data {
+  background-color: #e6ffe6; /* Light green for background */
+  border: 1px solid green;
+  color: #2e8b57; /* Darker green for text */
+}
+.api-call-log-item.data::before,
+.api-call-log-item.data .log-timestamp,
+.api-call-log-item.data .log-type {
+  color: #2e8b57; /* Apply text color to specific elements */
+}
+
+/* API type */
+.api-call-log-item.api {
+  background-color: #fff3e0; /* Lighter version of #fe8e39 for background */
+  border: 1px solid #fe8e39;
+  color: #e65100; /* Darker orange for text */
+}
+.api-call-log-item.api::before,
+.api-call-log-item.api .log-timestamp,
+.api-call-log-item.api .log-type {
+  color: #e65100; /* Apply text color to specific elements */
+}
+
+
+/* 로그 항목이 사라질 때 적용될 스타일 */
+.api-call-log-item.fading-out {
+  opacity: 0;
+  transform: translateX(-20px); /* 좌측으로 이동하며 사라짐 */
 }
 
 .log-timestamp {
   font-weight: 500;
   margin-right: 5px;
-  color: #2e8b57;
+  /* color는 각 타입별 클래스에서 설정 */
   flex-shrink: 0; /* 줄바꿈 방지 */
 }
 
 .log-type {
   font-weight: bold;
   margin-right: 5px;
+  /* color는 각 타입별 클래스에서 설정 */
   flex-shrink: 0; /* 줄바꿈 방지 */
 }
 
+/* 기존 log-type.gemini 및 log-type.api 스타일 제거 */
+/*
 .log-type.gemini {
-  color: #1a73e8; /* 구글 파란색 */
+  color: #1a73e8;
 }
 
 .log-type.api {
-  color: #d9534f; /* 빨간색 (API 호출 강조) */
+  color: #d9534f;
 }
+*/
 
 .log-message {
   flex-grow: 1; /* 남은 공간 차지 */

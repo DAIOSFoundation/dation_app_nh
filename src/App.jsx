@@ -34,16 +34,35 @@ function App() {
   // API 호출 로그를 추가하는 함수
   const addApiCallLog = useCallback((type, message) => {
     setApiCallLogs(prevLogs => {
+      const newLogId = prevLogs.length > 0 ? Math.max(...prevLogs.map(log => log.id)) + 1 : 1;
       const newLog = {
-        // 중복 키를 피하기 위해 Date.now()와 Math.random() 대신 간단한 카운터 사용
-        id: prevLogs.length > 0 ? Math.max(...prevLogs.map(log => log.id)) + 1 : 1,
+        id: newLogId,
         type,
         message,
-        timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        status: 'active' // 새 로그는 'active' 상태로 시작
       };
-      // 최대 로그 개수 제한 (예: 20개)
+
+      // 새 로그를 목록에 추가
       const updatedLogs = [...prevLogs, newLog];
-      return updatedLogs.slice(Math.max(updatedLogs.length - 20, 0));
+
+      // 2초 후 로그의 상태를 'fading-out'으로 변경
+      setTimeout(() => {
+        setApiCallLogs(currentLogs =>
+          currentLogs.map(log =>
+            log.id === newLogId ? { ...log, status: 'fading-out' } : log
+          )
+        );
+        // 'fading-out' 애니메이션이 끝난 후 (0.5초) DOM에서 완전히 제거
+        setTimeout(() => {
+          setApiCallLogs(finalLogs =>
+            finalLogs.filter(log => log.id !== newLogId)
+          );
+        }, 500); // CSS transition duration (0.5s)
+      }, 2000); // 2초 지연 후 fade-out 시작
+
+      // 현재는 로그 개수 제한 없이 추가. timeout이 제거를 담당.
+      return updatedLogs;
     });
   }, []); // setApiCallLogs는 React가 보장하는 안정적인 함수이므로 의존성 배열에 포함하지 않아도 됨
 
@@ -89,6 +108,14 @@ function App() {
     setSelectedMenu('General'); // General 페이지로 이동 (확실히 General로 이동)
   };
 
+  // 메뉴 선택 핸들러: Interaction 메뉴 선택 시 RightSidebar를 엽니다.
+  const handleMenuSelect = (menuName) => {
+    setSelectedMenu(menuName);
+    if (menuName === 'Interaction') {
+      setIsRightSidebarOpen(true);
+    }
+  };
+
 
   const promptsTemplates = useMemo(() => ([
     {
@@ -131,7 +158,7 @@ function App() {
         onLoadSession={handleLoadChatSession}
         selectedSavedSessionId={selectedSavedSessionId}
         selectedMenu={selectedMenu}
-        setSelectedMenu={setSelectedMenu}
+        setSelectedMenu={handleMenuSelect}
       />
 
       <div className="main-content-area">
@@ -155,7 +182,7 @@ function App() {
           />
         )}
         {selectedMenu === 'Interaction' && (
-          <InteractionPage addApiCallLog={addApiCallLog} />
+          <InteractionPage addApiCallLog={addApiCallLog} selectedLLM={selectedLLM} />
         )}
         {selectedMenu === 'Make Prompt' && (
           <MakePromptsPage />
