@@ -130,14 +130,14 @@
 
 /* API type */
 .api-call-log-item.api {
-  background-color: #fff3e0; /* Lighter version of #fe8e39 for background */
-  border: 1px solid #fe8e39;
-  color: #e65100; /* Darker orange for text */
+  background-color: #333; /* Dark gray for background (blackish) */
+  border: 1px solid #555; /* Slightly lighter dark gray border */
+  color: #ffffff; /* White text for contrast */
 }
 .api-call-log-item.api::before,
 .api-call-log-item.api .log-timestamp,
 .api-call-log-item.api .log-type {
-  color: #e65100; /* Apply text color to specific elements */
+  color: #ffffff; /* Apply white color to specific elements */
 }
 
 
@@ -187,3 +187,4 @@
     transform: translateX(0);
   }
 }
+
