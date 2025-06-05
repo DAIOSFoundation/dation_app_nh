@@ -1,5 +1,5 @@
 // src/App.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import './App.css';
 import LeftSidebar from './components/LeftSidebar';
 import TopHeader from './components/TopHeader';
@@ -18,6 +18,7 @@ function App() {
   const [selectedMenu, setSelectedMenu] = useState('General');
   const [savedChatSessions, setSavedChatSessions] = useState([]); // <-- 저장된 챗 세션 목록
   const [selectedSavedSessionId, setSelectedSavedSessionId] = useState(null); // <-- 현재 로드된 저장 세션 ID
+  const [apiCallLogs, setApiCallLogs] = useState([]); // 새로운 상태: API 호출 로그
 
   // 앱 로드 시 localStorage에서 저장된 세션 불러오기
   useEffect(() => {
@@ -29,6 +30,22 @@ function App() {
     };
     loadSessions();
   }, []);
+
+  // API 호출 로그를 추가하는 함수
+  const addApiCallLog = useCallback((type, message) => {
+    setApiCallLogs(prevLogs => {
+      const newLog = {
+        // 중복 키를 피하기 위해 Date.now()와 Math.random() 대신 간단한 카운터 사용
+        id: prevLogs.length > 0 ? Math.max(...prevLogs.map(log => log.id)) + 1 : 1,
+        type,
+        message,
+        timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+      // 최대 로그 개수 제한 (예: 20개)
+      const updatedLogs = [...prevLogs, newLog];
+      return updatedLogs.slice(Math.max(updatedLogs.length - 20, 0));
+    });
+  }, []); // setApiCallLogs는 React가 보장하는 안정적인 함수이므로 의존성 배열에 포함하지 않아도 됨
 
   // --- 챗 세션 저장 함수 ---
   const handleSaveChat = async (currentChatHistoryToSave) => {
@@ -138,7 +155,7 @@ function App() {
           />
         )}
         {selectedMenu === 'Interaction' && (
-          <InteractionPage />
+          <InteractionPage addApiCallLog={addApiCallLog} />
         )}
         {selectedMenu === 'Make Prompt' && (
           <MakePromptsPage />
@@ -148,9 +165,11 @@ function App() {
       <RightSidebar
         isOpen={isRightSidebarOpen}
         toggleSidebar={() => setIsRightSidebarOpen(!isRightSidebarOpen)}
+        apiCallLogs={apiCallLogs} // API 호출 로그 전달
       />
     </div>
   );
 }
 
 export default App;
+

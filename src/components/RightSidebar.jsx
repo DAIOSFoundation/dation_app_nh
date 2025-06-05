@@ -4,12 +4,12 @@ import './RightSidebar.css';
 import SidebarRightIcon from '../assets/Sidebar Right.png'; // 닫기 아이콘 임포트
 
 // toggleSidebar prop을 추가
-function RightSidebar({ isOpen, toggleSidebar }) {
+function RightSidebar({ isOpen, toggleSidebar, apiCallLogs }) {
   return (
     <div className={`right-sidebar ${isOpen ? 'open' : 'closed'}`}>
       {/* 새로운 사이드바 헤더 추가 */}
       <div className="sidebar-header">
-        <h3>Right Sidebar</h3> {/* 스크린샷에 'Right Sidebar' 텍스트 있음 */}
+        <h3>API Call Status</h3> {/* 스크린샷에 'Right Sidebar' 텍스트 있음 */}
         <img
           src={SidebarRightIcon}
           alt="Close Sidebar"
@@ -19,8 +19,23 @@ function RightSidebar({ isOpen, toggleSidebar }) {
         />
       </div>
       <div className="sidebar-content">
-        <p>This is where additional information or settings could go.</p>
-        <p>Click the icon in the header again to close.</p>
+        {apiCallLogs.length === 0 ? (
+          <p className="no-logs-message">API 호출 내역이 없습니다.</p>
+        ) : (
+          <ul className="api-call-log-list">
+            {apiCallLogs.map((log, index) => (
+              <li
+                key={log.id}
+                className="api-call-log-item"
+                style={{ animationDelay: `${index * 0.1}s` }} // 순차적 애니메이션
+              >
+                <span className="log-timestamp">[{log.timestamp}]</span>
+                <span className={`log-type ${log.type.toLowerCase()}`}>{log.type}:</span>
+                <span className="log-message">{log.message}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

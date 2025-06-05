@@ -1,18 +1,13 @@
 /* src/components/RightSidebar.css */
 .right-sidebar {
-  /* position: absolute; <--- 이 줄을 제거 */
-  /* right: 0; <--- 이 줄도 제거 */
-  
   width: 0; /* 기본적으로 닫힌 상태 (너비 0) */
   background-color: var(--secondary-bg);
   box-shadow: var(--shadow-medium);
   display: flex;
   flex-direction: column;
   padding: 0; /* padding은 sidebar-header와 sidebar-content에서 관리 */
-  /* top: 0; <--- 이 줄도 제거 (flex flow 내에 있으므로 필요 없음) */
   height: 100vh; /* 앱 컨테이너의 높이를 따라감 */
   z-index: 100; /* 콘텐츠 위로 올라오도록 (필요 시) */
-  /* transform: translateX(100%); <--- 이 줄도 제거 */
   transition: width 0.3s ease; /* 너비 애니메이션을 위한 트랜지션 */
   overflow: hidden; /* 내용이 넘치면 숨김 */
   flex-shrink: 0; /* 이 요소는 줄어들지 않음 */
@@ -20,7 +15,6 @@
 
 .right-sidebar.open {
   width: 300px; /* 열렸을 때 너비 설정 */
-  /* box-shadow: var(--shadow-medium); <--- 열렸을 때만 그림자를 다시 적용하거나, 아니면 항상 적용 */
 }
 
 /* 새로 추가된 사이드바 헤더 스타일 (이전과 동일) */
@@ -45,6 +39,8 @@
   padding: 20px;
   color: var(--text-color-primary);
   overflow-y: auto;
+  display: flex; /* 내부 아이템 정렬을 위해 flex 사용 */
+  flex-direction: column; /* 세로로 쌓이도록 */
 }
 
 .sidebar-content h3 {
@@ -56,4 +52,82 @@
   font-size: 0.9rem;
   line-height: 1.5;
   color: var(--text-color-secondary);
+}
+
+/* API 호출 로그 리스트 스타일 */
+.api-call-log-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.no-logs-message {
+  text-align: center;
+  color: var(--text-color-secondary);
+  font-style: italic;
+  padding: 20px 0;
+}
+
+.api-call-log-item {
+  background-color: #e6ffe6; /* 연한 초록색 배경 */
+  border: 1px solid #a8e6a8; /* 초록색 테두리 */
+  color: #2e8b57; /* 짙은 초록색 텍스트 */
+  padding: 10px 15px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: flex-start;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+
+  /* 애니메이션 */
+  opacity: 0;
+  transform: translateX(20px);
+  animation: fade-in-right 0.4s ease-out forwards;
+}
+
+.api-call-log-item::before {
+  content: '>'; /* 화살표 아이콘 */
+  font-weight: bold;
+  margin-right: 8px;
+  color: #2e8b57; /* 아이콘 색상 */
+  font-size: 1em;
+  line-height: 1.2; /* 텍스트와 정렬 맞춤 */
+}
+
+.log-timestamp {
+  font-weight: 500;
+  margin-right: 5px;
+  color: #2e8b57;
+  flex-shrink: 0; /* 줄바꿈 방지 */
+}
+
+.log-type {
+  font-weight: bold;
+  margin-right: 5px;
+  flex-shrink: 0; /* 줄바꿈 방지 */
+}
+
+.log-type.gemini {
+  color: #1a73e8; /* 구글 파란색 */
+}
+
+.log-type.api {
+  color: #d9534f; /* 빨간색 (API 호출 강조) */
+}
+
+.log-message {
+  flex-grow: 1; /* 남은 공간 차지 */
+  word-break: break-word; /* 긴 메시지 줄바꿈 */
+}
+
+@keyframes fade-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }

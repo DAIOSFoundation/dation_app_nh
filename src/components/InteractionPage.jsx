@@ -6,7 +6,7 @@ import InputBox from './InputBox';
 import LightbulbIcon from '../assets/lightbulb.png';
 import { getGeminiIntent } from '../utils/geminiApi';
 
-function InteractionPage() {
+function InteractionPage({ addApiCallLog }) {
   const [layoutData, setLayoutData] = useState([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(null);
   const [currentStepContent, setCurrentStepContent] = useState(null);
@@ -111,22 +111,19 @@ function InteractionPage() {
         const method = step.api.method;
 
         if (method === 'GET') {
-          renderedContent = <div className="loading-message">로딩 중...</div>;
-          setCurrentStepContent( 
-              <div className="step-content">
-                  <h2>{step.process_name}</h2>
-                  <p>{step.description}</p>
-                  {renderedContent}
-              </div>
-          );
-
           let apiResponse;
           if (urlPath === '/bom') {
+            addApiCallLog('API', 'BOM 데이터 요청 중...');
             apiResponse = await mockApi.getBom();
+            addApiCallLog('API', 'BOM 데이터 수신 완료.');
           } else if (urlPath === '/sop') {
+            addApiCallLog('API', 'SOP 데이터 요청 중...');
             apiResponse = await mockApi.getSop();
+            addApiCallLog('API', 'SOP 데이터 수신 완료.');
           } else if (urlPath === '/callback') {
+            addApiCallLog('API', '콜백 요청 중...');
             apiResponse = await mockApi.getCallback();
+            addApiCallLog('API', '콜백 수신 완료.');
             setInteractionChatHistory((prev) => [...prev, { role: 'model', content: apiResponse.message || '콜백이 완료되었습니다.' }]);
           } else {
             throw new Error(`Unsupported GET API: ${urlPath}`);
@@ -143,10 +140,13 @@ function InteractionPage() {
           renderedContent = (
             <PostForm
               step={step}
+              addApiCallLog={addApiCallLog} // Pass addApiCallLog to PostForm
               onFormSubmit={async (formData) => {
                 setIsLoadingStep(true);
                 try {
+                  addApiCallLog('API', 'POST 데이터 전송 중...');
                   const json = await mockApi.postSend(formData);
+                  addApiCallLog('API', 'POST 데이터 전송 완료.');
                   setInteractionChatHistory((prev) => [...prev, { role: 'model', content: `POST 요청 완료: ${json.message || '응답 메시지 없음'}` }]);
                   
                   const nextStepConfig = step.next_step && step.next_step.length > 0 ? step.next_step[0] : null;
@@ -162,6 +162,7 @@ function InteractionPage() {
                     handleWorkflowComplete("워크플로우가 성공적으로 완료되었습니다."); 
                   }
                 } catch (err) {
+                  addApiCallLog('API', `POST 데이터 전송 실패: ${err.message}`);
                   setError(`Error sending POST request: ${err.message}`);
                   setInteractionChatHistory((prev) => [...prev, { role: 'model', content: `POST 요청 실패: ${err.message}` }]);
                   handleWorkflowComplete("워크플로우가 실패로 종료되었습니다.");
@@ -175,6 +176,7 @@ function InteractionPage() {
           throw new Error(`Unsupported API method or URL: ${method} ${urlPath}`);
         }
       } catch (err) {
+        addApiCallLog('API', `API 호출 실패: ${err.message}`);
         setError(`API request failed: ${err.message}`);
         renderedContent = <p className="error-message">API 호출 중 오류가 발생했습니다: {err.message}</p>;
         setInteractionChatHistory((prev) => [...prev, { role: 'model', content: `API 오류: ${err.message}` }]);
@@ -214,7 +216,7 @@ function InteractionPage() {
         </div>
     );
     setIsLoadingStep(false);
-  }, [layoutData, handleWorkflowComplete, renderData, renderSopData]);
+  }, [layoutData, handleWorkflowComplete, renderData, renderSopData, addApiCallLog]);
 
 
   useEffect(() => {
@@ -242,8 +244,10 @@ function InteractionPage() {
     setIsSendingInteraction(true);
 
     try {
+        addApiCallLog('Gemini', 'LLM 의도 분석 시작...');
         const matchedIntentKey = await getGeminiIntent(userQuery, geminiIntentKeywords);
         console.log("Matched Intent Key from Gemini:", matchedIntentKey);
+        addApiCallLog('Gemini', `LLM 의도 분석 완료: ${matchedIntentKey}`);
 
         let llmResponseExplanation = "";
         let initialStep = null;
@@ -285,6 +289,7 @@ function InteractionPage() {
 
     } catch (err) {
       console.error("Error processing intent or LLM API:", err);
+      addApiCallLog('Gemini', `LLM 의도 분석 실패: ${err.message}`);
       setError(`LLM 응답 오류: ${err.message}`);
       setLlmExplanation('죄송합니다. LLM 응답 처리 중 문제가 발생했습니다.');
     } finally {
@@ -296,12 +301,15 @@ function InteractionPage() {
 
   return (
     <div className="interaction-page-container">
-      {isLoadingStep && <div className="step-overlay-loading">로딩 중...</div>}
-      {isSendingInteraction && <div className="step-overlay-loading">LLM 응답 대기 중...</div>}
-
       {/* Main Content Area: flex container for centering content */}
-      {/* 이 div에 중앙 정렬 스타일을 적용합니다. */}
       <div className="interaction-main-content-wrapper">
+        {/* Localized loading indicator within the main content area */}
+        {(isLoadingStep || isSendingInteraction) && (
+            <div className="step-overlay-loading"> {/* Using step-overlay-loading for local overlay */}
+                {isSendingInteraction ? 'LLM 응답 대기 중...' : '로딩 중...'}
+            </div>
+        )}
+
         {/* LLM Explanation (고정 알림 메시지) */}
         {llmExplanation && !isSendingInteraction && !isLoadingStep && (
             <div className="llm-notification-wrapper">
@@ -376,8 +384,8 @@ const TableRenderer = ({ data, header }) => {
   );
 };
 
-// PostForm 컴포넌트 (변경 없음 - 이전과 동일)
-const PostForm = ({ step, onFormSubmit }) => {
+// PostForm 컴포넌트 (addApiCallLog prop 추가)
+const PostForm = ({ step, onFormSubmit, addApiCallLog }) => {
   const [formData, setFormData] = useState({});
   const [fileContent, setFileContent] = useState('');
   const [formError, setFormError] = useState('');
