@@ -19,6 +19,7 @@ function App() {
   const [savedChatSessions, setSavedChatSessions] = useState([]); // <-- 저장된 챗 세션 목록
   const [selectedSavedSessionId, setSelectedSavedSessionId] = useState(null); // <-- 현재 로드된 저장 세션 ID
   const [apiCallLogs, setApiCallLogs] = useState([]); // 새로운 상태: API 호출 로그
+  const [lastLlmExplanation, setLastLlmExplanation] = useState(''); // NEW: 마지막 LLM 설명 저장
 
   // 앱 로드 시 localStorage에서 저장된 세션 불러오기
   useEffect(() => {
@@ -43,17 +44,14 @@ function App() {
         status: 'active' // 새 로그는 'active' 상태로 시작
       };
 
-      // 새 로그를 목록에 추가
       const updatedLogs = [...prevLogs, newLog];
 
-      // 2초 후 로그의 상태를 'fading-out'으로 변경
       setTimeout(() => {
         setApiCallLogs(currentLogs =>
           currentLogs.map(log =>
             log.id === newLogId ? { ...log, status: 'fading-out' } : log
           )
         );
-        // 'fading-out' 애니메이션이 끝난 후 (0.5초) DOM에서 완전히 제거
         setTimeout(() => {
           setApiCallLogs(finalLogs =>
             finalLogs.filter(log => log.id !== newLogId)
@@ -61,10 +59,14 @@ function App() {
         }, 500); // CSS transition duration (0.5s)
       }, 2000); // 2초 지연 후 fade-out 시작
 
-      // 현재는 로그 개수 제한 없이 추가. timeout이 제거를 담당.
       return updatedLogs;
     });
-  }, []); // setApiCallLogs는 React가 보장하는 안정적인 함수이므로 의존성 배열에 포함하지 않아도 됨
+  }, []);
+
+  // LLM 설명 변경 핸들러
+  const handleLlmExplanationChange = useCallback((explanation) => {
+    setLastLlmExplanation(explanation);
+  }, []);
 
   // --- 챗 세션 저장 함수 ---
   const handleSaveChat = async (currentChatHistoryToSave) => {
@@ -106,7 +108,42 @@ function App() {
     setCurrentPromptInput(''); // 입력창도 초기화
     setSelectedSavedSessionId(null); // 선택된 저장 세션 해제
     setSelectedMenu('General'); // General 페이지로 이동 (확실히 General로 이동)
+    setLastLlmExplanation(''); // NEW: 새 채팅 시작 시 LLM 설명 초기화
   };
+
+  // --- Deploy App 함수 ---
+  const handleDeployApp = useCallback(() => {
+    const newWindow = window.open('', '_blank', 'width=800,height=600');
+    if (!newWindow) {
+      alert('팝업 차단이 활성화되어 있습니다. 팝업을 허용해주세요.');
+      return;
+    }
+
+    const appContent = lastLlmExplanation
+      ? `<p><strong>LLM Agent Process:</strong> ${lastLlmExplanation}</p><p>This application is now deployed!</p><p>Further interactive elements would appear here in a real deployment.</p>`
+      : `<p>No specific application content to deploy yet. Please interact with the LLM first.</p>`;
+
+    newWindow.document.write(`
+      <html>
+        <head>
+          <title>Deployed App</title>
+          <style>
+            body { font-family: 'Inter', sans-serif; margin: 20px; background-color: #f0f2f5; color: #333; }
+            h1 { color: #007bff; }
+            p { line-height: 1.6; }
+            strong { color: #0056b3; }
+          </style>
+        </head>
+        <body>
+          <h1>App Deployment Simulation</h1>
+          ${appContent}
+          <p>Deployment Time: ${new Date().toLocaleString()}</p>
+        </body>
+      </html>
+    `);
+    newWindow.document.close();
+  }, [lastLlmExplanation]);
+
 
   // 메뉴 선택 핸들러: Interaction 메뉴 선택 시 RightSidebar를 엽니다.
   const handleMenuSelect = (menuName) => {
@@ -143,13 +180,6 @@ function App() {
     return randomDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
-  // mockChatHistory는 더 이상 사용되지 않지만, 충돌 방지를 위해 남겨둡니다.
-  const mockChatHistory = [
-    '2025/6/3 22:10:32',
-    '2025/6/2 17:05:10',
-    '2025/5/30 13:55:08',
-  ];
-
   return (
     <div className="app-container">
       <LeftSidebar
@@ -170,6 +200,8 @@ function App() {
           toggleLeftSidebar={() => setIsLeftSidebarOpen(!isLeftSidebarOpen)}
           isLeftSidebarOpen={isLeftSidebarOpen}
           onNewChat={handleNewChat}
+          isInteractionPage={selectedMenu === 'Interaction'} // NEW PROP
+          onDeployApp={handleDeployApp} // NEW PROP
         />
         {selectedMenu === 'General' && (
           <MainContent
@@ -182,7 +214,11 @@ function App() {
           />
         )}
         {selectedMenu === 'Interaction' && (
-          <InteractionPage addApiCallLog={addApiCallLog} selectedLLM={selectedLLM} />
+          <InteractionPage
+            addApiCallLog={addApiCallLog}
+            selectedLLM={selectedLLM}
+            onLlmExplanationChange={handleLlmExplanationChange} // NEW PROP
+          />
         )}
         {selectedMenu === 'Make Prompt' && (
           <MakePromptsPage />
@@ -199,4 +235,3 @@ function App() {
 }
 
 export default App;
-

@@ -6,14 +6,16 @@ import InputBox from './InputBox';
 import LightbulbIcon from '../assets/lightbulb.png';
 import { getGeminiIntent } from '../utils/geminiApi';
 
-function InteractionPage({ addApiCallLog, selectedLLM }) {
+// NEW PROP: onLlmExplanationChange
+function InteractionPage({ addApiCallLog, selectedLLM, onLlmExplanationChange }) {
   const [layoutData, setLayoutData] = useState([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(null);
   const [currentStepContent, setCurrentStepContent] = useState(null);
   const [isLoadingStep, setIsLoadingStep] = useState(false);
   const [error, setError] = useState(null);
 
-  const [llmExplanation, setLlmExplanation] = useState("");
+  // Interaction 페이지 최초 로딩 시 표시될 알림 메시지로 llmExplanation을 초기화합니다.
+  const [llmExplanation, setLlmExplanation] = useState("안녕하세요. Banya CodePilot 이 F&B 업무를 도와 드립니다.");
   const [interactionChatHistory, setInteractionChatHistory] = useState([]);
   const [interactionInput, setInteractionInput] = useState('');
   const [isSendingInteraction, setIsSendingInteraction] = useState(false);
@@ -38,6 +40,8 @@ function InteractionPage({ addApiCallLog, selectedLLM }) {
 
   useEffect(() => {
     interactionInputRef.current?.focus();
+    // 컴포넌트 마운트 시 초기 LLM 설명 메시지를 부모 컴포넌트로 전달하여 App.jsx의 lastLlmExplanation 상태를 업데이트합니다.
+    onLlmExplanationChange("안녕하세요. Banya CodePilot 이 F&B 업무를 도와 드립니다.");
   }, []);
 
   useEffect(() => {
@@ -50,9 +54,10 @@ function InteractionPage({ addApiCallLog, selectedLLM }) {
     setLayoutData([]);
     setInteractionChatHistory([]);
     setLlmExplanation(message);
+    onLlmExplanationChange(message); // NEW: 워크플로우 완료 시 LLM 설명 업데이트
     setError(null);
     interactionInputRef.current?.focus();
-  }, []);
+  }, [onLlmExplanationChange]);
 
 
   const renderSopData = useCallback((data) => {
@@ -233,6 +238,7 @@ function InteractionPage({ addApiCallLog, selectedLLM }) {
 
     setInteractionChatHistory([]);
     setLlmExplanation("");
+    onLlmExplanationChange(""); // NEW: 새 상호작용 시작 시 LLM 설명 초기화
     setLayoutData([]);
     setCurrentStepIndex(null);
     setCurrentStepContent(null);
@@ -274,6 +280,7 @@ function InteractionPage({ addApiCallLog, selectedLLM }) {
         llmResponseExplanation += ` (LLM: ${selectedLLM})`;
 
         setLlmExplanation(llmResponseExplanation);
+        onLlmExplanationChange(llmResponseExplanation); // NEW: LLM 설명 변경 시 상위 컴포넌트로 전달
 
         if (initialStep) {
             setLayoutData(fixedLayoutData);
@@ -294,6 +301,7 @@ function InteractionPage({ addApiCallLog, selectedLLM }) {
       addApiCallLog('Gemma', `LLM 의도 분석 실패: ${err.message}`);
       setError(`LLM 응답 오류: ${err.message}`);
       setLlmExplanation('죄송합니다. LLM 응답 처리 중 문제가 발생했습니다.');
+      onLlmExplanationChange('죄송합니다. LLM 응답 처리 중 문제가 발생했습니다.'); // NEW: 오류 시 상위 컴포넌트로 전달
     } finally {
       setIsSendingInteraction(false);
       interactionInputRef.current?.focus();

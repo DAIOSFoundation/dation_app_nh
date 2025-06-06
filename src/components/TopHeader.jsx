@@ -5,7 +5,8 @@ import SidebarLeftIcon from '../assets/Sidebar Left.png';
 import SidebarRightIcon from '../assets/Sidebar Right.png';
 
 // onNewChat prop 추가
-function TopHeader({ selectedLLM, setSelectedLLM, toggleRightSidebar, isRightSidebarOpen, toggleLeftSidebar, isLeftSidebarOpen, onNewChat }) {
+// NEW PROPS: isInteractionPage, onDeployApp
+function TopHeader({ selectedLLM, setSelectedLLM, toggleRightSidebar, isRightSidebarOpen, toggleLeftSidebar, isLeftSidebarOpen, onNewChat, isInteractionPage, onDeployApp }) {
   const llmModels = [
     'Banya Gemma 27B Tuned',
     'Banya Code 8B Tuned',
@@ -34,8 +35,11 @@ function TopHeader({ selectedLLM, setSelectedLLM, toggleRightSidebar, isRightSid
       </div>
 
       <div className="header-right">
-        {/* New Chat 버튼에 onNewChat prop 연결 */}
-        <button className="new-chat-button" onClick={onNewChat}>+ New chat</button>
+        {isInteractionPage ? ( // Conditional button rendering
+          <button className="new-chat-button" onClick={onDeployApp}>Deploy app</button>
+        ) : (
+          <button className="new-chat-button" onClick={onNewChat}>+ New chat</button>
+        )}
         {!isRightSidebarOpen && (
           <img
             src={SidebarRightIcon}
