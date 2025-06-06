@@ -34,16 +34,16 @@
 }
 
 .new-chat-button {
-  background-color: var(--accent-color);
+  background-color: #454545;
   color: white;
   padding: 8px 15px;
-  border-radius: 20px;
+  border-radius: 4.8px;
   font-weight: 500;
   transition: background-color 0.2s;
 }
 
 .new-chat-button:hover {
-  background-color: #0056b3;
+  background-color: #727272; /* 기존 배경색 #454545 보다 24% 옅은 색으로 변경 */
 }
 
 .icon-button {
