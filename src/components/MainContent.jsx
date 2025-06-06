@@ -4,6 +4,9 @@ import './MainContent.css';
 import PromptCard from './PromptCard';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import InputBox from './InputBox';
+import ReactMarkdown from 'react-markdown'; // ReactMarkdown import
+import remarkGfm from 'remark-gfm'; // GitHub Flavored Markdown 지원
+import rehypeRaw from 'rehype-raw'; // HTML 렌더링 지원 (필요시)
 
 const API_KEY = import.meta.env.VITE_MAIN_LLM_API_KEY;
 const genAI = new GoogleGenerativeAI(API_KEY);
@@ -93,7 +96,10 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
           chatHistory.map((msg, index) => (
             <div key={index} className={`chat-message ${msg.role}`}>
               <div className="message-bubble">
-                {msg.content}
+                {/* ReactMarkdown을 사용하여 마크다운 렌더링 */}
+                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+                  {msg.content}
+                </ReactMarkdown>
               </div>
             </div>
           ))
