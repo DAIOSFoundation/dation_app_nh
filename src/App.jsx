@@ -148,7 +148,7 @@ function App() {
   // 메뉴 선택 핸들러: Interaction 메뉴 선택 시 RightSidebar를 엽니다.
   const handleMenuSelect = (menuName) => {
     setSelectedMenu(menuName);
-    if (menuName === 'Interaction') {
+    if (menuName === 'Interaction' || menuName === 'General') { // General 페이지에서도 사이드바 열림
       setIsRightSidebarOpen(true);
     }
   };
@@ -211,6 +211,7 @@ function App() {
             setCurrentPromptInput={setCurrentPromptInput}
             promptsTemplates={promptsTemplates}
             handleSaveChat={handleSaveChat}
+            addApiCallLog={addApiCallLog} // addApiCallLog prop 추가
           />
         )}
         {selectedMenu === 'Interaction' && (

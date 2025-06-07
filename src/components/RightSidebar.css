@@ -140,6 +140,27 @@
   color: #ffffff; /* Apply white color to specific elements */
 }
 
+/* Source type (새로 추가) */
+.api-call-log-item.source {
+  background-color: #fffac8; /* Light yellow background */
+  border: 1px solid #ffe81f; /* Brighter yellow border */
+  color: #5c4b00; /* Darker text for contrast */
+  padding: 5px 15px; /* Half thinner */
+  border-radius: 50px; /* More rounded */
+  font-size: 0.8rem; /* Slightly smaller font */
+  justify-content: center; /* Center content */
+  align-items: center; /* Center content vertically */
+}
+
+.api-call-log-item.source::before {
+  content: none; /* Remove the arrow icon */
+}
+
+.api-call-log-item.source .log-timestamp,
+.api-call-log-item.source .log-type {
+  display: none; /* Hide timestamp and type labels for source logs */
+}
+
 
 /* 로그 항목이 사라질 때 적용될 스타일 */
 .api-call-log-item.fading-out {
