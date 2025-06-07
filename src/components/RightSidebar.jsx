@@ -4,7 +4,13 @@ import './RightSidebar.css';
 import SidebarRightIcon from '../assets/Sidebar Right.png'; // 닫기 아이콘 임포트
 
 // toggleSidebar prop을 추가
-function RightSidebar({ isOpen, toggleSidebar, apiCallLogs }) {
+// selectedMenu prop을 추가
+function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu }) {
+  // Interaction 메뉴일 때는 'Source' 타입 로그를 표시하지 않음
+  const filteredApiCallLogs = selectedMenu === 'Interaction'
+    ? apiCallLogs.filter(log => log.type !== 'Source')
+    : apiCallLogs;
+
   return (
     <div className={`right-sidebar ${isOpen ? 'open' : 'closed'}`}>
       {/* 새로운 사이드바 헤더 추가 */}
@@ -19,11 +25,11 @@ function RightSidebar({ isOpen, toggleSidebar, apiCallLogs }) {
         />
       </div>
       <div className="sidebar-content">
-        {apiCallLogs.length === 0 ? (
+        {filteredApiCallLogs.length === 0 ? (
           <p className="no-logs-message">Agent 동작 내역이 없습니다.</p>
         ) : (
           <ul className="api-call-log-list">
-            {apiCallLogs.map((log, index) => (
+            {filteredApiCallLogs.map((log, index) => (
               <li
                 key={log.id}
                 // log.type.toLowerCase() 클래스를 li에 추가하여 카드 전체 색상 변경

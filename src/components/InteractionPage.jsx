@@ -6,8 +6,8 @@ import InputBox from './InputBox';
 import LightbulbIcon from '../assets/lightbulb.png';
 import { getGeminiIntent } from '../utils/geminiApi';
 
-// NEW PROP: onLlmExplanationChange
-function InteractionPage({ addApiCallLog, selectedLLM, onLlmExplanationChange }) {
+// NEW PROP: onLlmExplanationChange, clearSourceLogs
+function InteractionPage({ addApiCallLog, clearSourceLogs, selectedLLM, onLlmExplanationChange }) {
   const [layoutData, setLayoutData] = useState([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(null);
   const [currentStepContent, setCurrentStepContent] = useState(null);
@@ -243,6 +243,7 @@ function InteractionPage({ addApiCallLog, selectedLLM, onLlmExplanationChange })
     setCurrentStepIndex(null);
     setCurrentStepContent(null);
     setError(null);
+    clearSourceLogs(); // 새로운 상호작용 시작 시 출처 로그 초기화
     
     const userQuery = interactionInput.trim();
     setInteractionInput('');

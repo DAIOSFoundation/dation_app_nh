@@ -46,21 +46,29 @@ function App() {
 
       const updatedLogs = [...prevLogs, newLog];
 
-      setTimeout(() => {
-        setApiCallLogs(currentLogs =>
-          currentLogs.map(log =>
-            log.id === newLogId ? { ...log, status: 'fading-out' } : log
-          )
-        );
+      // 'Source' 타입이 아닌 로그만 3초 후 사라지도록 처리
+      if (type !== 'Source') {
         setTimeout(() => {
-          setApiCallLogs(finalLogs =>
-            finalLogs.filter(log => log.id !== newLogId)
+          setApiCallLogs(currentLogs =>
+            currentLogs.map(log =>
+              log.id === newLogId ? { ...log, status: 'fading-out' } : log
+            )
           );
-        }, 500); // CSS transition duration (0.5s)
-      }, 2000); // 2초 지연 후 fade-out 시작
+          setTimeout(() => {
+            setApiCallLogs(finalLogs =>
+              finalLogs.filter(log => log.id !== newLogId)
+            );
+          }, 500); // CSS transition duration (0.5s)
+        }, 3000); // 3초 지연 후 fade-out 시작
+      }
 
       return updatedLogs;
     });
+  }, []);
+
+  // 'Source' 타입 로그만 초기화하는 함수
+  const clearSourceLogs = useCallback(() => {
+    setApiCallLogs(prevLogs => prevLogs.filter(log => log.type !== 'Source'));
   }, []);
 
   // LLM 설명 변경 핸들러
@@ -96,6 +104,7 @@ function App() {
     setCurrentPromptInput(''); // 입력창도 초기화
     setSelectedSavedSessionId(sessionToLoad.id); // 선택된 세션 ID 업데이트
     setSelectedMenu('General'); // General 페이지로 이동
+    clearSourceLogs(); // 새 세션 로드 시 출처 로그 초기화
     alert(`대화 불러오기 완료: ${sessionToLoad.timestamp}`);
   };
 
@@ -109,6 +118,7 @@ function App() {
     setSelectedSavedSessionId(null); // 선택된 저장 세션 해제
     setSelectedMenu('General'); // General 페이지로 이동 (확실히 General로 이동)
     setLastLlmExplanation(''); // NEW: 새 채팅 시작 시 LLM 설명 초기화
+    clearSourceLogs(); // 새 채팅 시작 시 출처 로그 초기화
   };
 
   // --- Deploy App 함수 ---
@@ -151,6 +161,8 @@ function App() {
     if (menuName === 'Interaction' || menuName === 'General') { // General 페이지에서도 사이드바 열림
       setIsRightSidebarOpen(true);
     }
+    // 메뉴 변경 시 Source 로그 초기화
+    clearSourceLogs();
   };
 
 
@@ -212,11 +224,13 @@ function App() {
             promptsTemplates={promptsTemplates}
             handleSaveChat={handleSaveChat}
             addApiCallLog={addApiCallLog} // addApiCallLog prop 추가
+            clearSourceLogs={clearSourceLogs} // clearSourceLogs prop 추가
           />
         )}
         {selectedMenu === 'Interaction' && (
           <InteractionPage
             addApiCallLog={addApiCallLog}
+            clearSourceLogs={clearSourceLogs} // clearSourceLogs prop 추가
             selectedLLM={selectedLLM}
             onLlmExplanationChange={handleLlmExplanationChange} // NEW PROP
           />
@@ -230,6 +244,7 @@ function App() {
         isOpen={isRightSidebarOpen}
         toggleSidebar={() => setIsRightSidebarOpen(!isRightSidebarOpen)}
         apiCallLogs={apiCallLogs} // API 호출 로그 전달
+        selectedMenu={selectedMenu} // selectedMenu prop 전달
       />
     </div>
   );

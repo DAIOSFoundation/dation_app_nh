@@ -71,8 +71,8 @@ export const getGeminiIntent = async (userMessage, intentMapping) => {
  * Gemini API를 호출하여 텍스트 또는 텍스트와 이미지를 포함한 응답을 생성합니다.
  * @param {string} promptText - 사용자의 텍스트 입력.
  * @param {File | null} imageFile - 사용자가 첨부한 이미지 파일 (선택 사항).
- * @returns {Promise<string>} - Gemini API의 응답 텍스트.
- */
+ * @returns {Promise<{text: string, imageUrl?: string, imageMimeType?: string}>} - Gemini API의 응답 텍스트와 이미지 URL (있는 경우).
+*/
 export const getGeminiTextResponse = async (promptText, imageFile = null) => {
     try {
         const parts = [{ text: promptText }];
@@ -84,9 +84,35 @@ export const getGeminiTextResponse = async (promptText, imageFile = null) => {
 
         const result = await model.generateContent({ contents: [{ role: 'user', parts }] });
         const response = await result.response;
-        return response.text();
+        
+        let responseText = '';
+        let responseImageUrl = null;
+        let responseImageMimeType = null;
+
+        // 응답에서 텍스트와 이미지를 파싱
+        if (response.candidates && response.candidates.length > 0) {
+            const candidate = response.candidates[0];
+            if (candidate.content && candidate.content.parts) {
+                for (const part of candidate.content.parts) {
+                    if (part.text) {
+                        responseText += part.text;
+                    } else if (part.inlineData && part.inlineData.mimeType.startsWith('image/')) {
+                        // 첫 번째 이미지 데이터만 사용
+                        if (!responseImageUrl) {
+                            responseImageUrl = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+                            responseImageMimeType = part.inlineData.mimeType;
+                            // 이미지 URL이 생성되었는지 로그로 확인
+                            console.log("Gemini API Image URL returned:", responseImageUrl.substring(0, 100) + "..."); // 너무 길면 잘라서 출력
+                            console.log("Gemini API Image Mime Type:", responseImageMimeType);
+                        }
+                    }
+                }
+            }
+        }
+        
+        return { text: responseText, imageUrl: responseImageUrl, imageMimeType: responseImageMimeType };
     } catch (error) {
         console.error("Error calling Gemini API for text response:", error);
-        return "An error occurred while getting text response from LLM.";
+        return { text: "An error occurred while getting text response from LLM." };
     }
 };
