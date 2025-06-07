@@ -9,7 +9,8 @@ if (!API_KEY) {
 }
 
 const genAI = new GoogleGenerativeAI(API_KEY);
-const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' }); // 적절한 모델 사용
+//const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' }); // 적절한 모델 사용
+const model = genAI.getGenerativeModel({ model: 'gemma-3-27b-it' }); // 적절한 모델 사용
 
 /**
  * Converts a File object to a GoogleGenerativeAI.Part object for inline data.
