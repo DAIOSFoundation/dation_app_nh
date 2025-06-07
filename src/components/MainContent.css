@@ -312,3 +312,17 @@
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
 }
+
+/* 채팅 메시지 내 이미지 썸네일 스타일 */
+.message-image-container {
+  margin-bottom: 10px; /* 이미지와 텍스트 사이 간격 */
+  max-width: 100%; /* 부모 버블 너비에 맞춤 */
+}
+
+.message-image-thumbnail {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px; /* 이미지도 둥근 모서리 */
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  display: block; /* 이미지 하단 공백 제거 */
+}

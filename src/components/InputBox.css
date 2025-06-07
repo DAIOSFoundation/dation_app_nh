@@ -2,16 +2,17 @@
 
 .custom-prompt-input-box {
   display: flex;
-  align-items: flex-end; /* 입력창과 버튼을 하단으로 정렬 */
-  max-width: 800px; /* MainContent의 chat input box와 동일한 max-width (필요시 MainContent.css에서 조절) */
-  margin: 0 auto; /* 중앙 정렬 */
+  flex-direction: column; /* 이미지가 상단에 오도록 컬럼 방향으로 변경 */
+  align-items: center; /* 중앙 정렬 */
+  max-width: 1200px;
+  margin: 0 auto;
   padding: 15px 20px;
   border: 1px solid var(--border-color);
   background-color: var(--secondary-bg);
-  box-shadow: var(--shadow-medium); /* Prominent shadow */
+  box-shadow: var(--shadow-medium);
   border-radius: 12px;
-  gap: 15px;
-  /* width: 100%는 부모에서 제어하거나, MainContent.jsx와 InteractionPage.jsx에서 직접 설정 */
+  gap: 15px; /* 이미지와 텍스트 에어리어 사이 간격 */
+  width: 100%;
 }
 
 .custom-prompt-textarea {
@@ -23,6 +24,7 @@
   padding: 5px 0; /* 텍스트 에어리어 내부 패딩 */
   max-height: 200px; /* 최대 높이 (넘치면 스크롤) */
   overflow-y: auto;
+  width: 100%; /* 부모 너비에 맞춤 */
 }
 
 .custom-send-button {
@@ -35,6 +37,7 @@
   align-items: center;
   border-radius: 50%; /* 원형 버튼 */
   transition: background-color 0.2s;
+  align-self: flex-end; /* 버튼을 오른쪽 하단에 정렬 */
 }
 
 .custom-send-button:hover {
@@ -51,17 +54,50 @@
     cursor: not-allowed;
 }
 
-.custom-prompt-input-box {
-  display: flex;
-  align-items: flex-end;
-  /* max-width: 800px; <--- 이 부분을 1200px로 변경 */
-  max-width: 1200px; /* General 페이지의 메인 컨텐츠 영역과 동일한 최대 너비 */
-  margin: 0 auto; /* 중앙 정렬 */
-  padding: 15px 20px;
+/* 이미지 미리보기 컨테이너 */
+.image-preview-container {
+  position: relative;
+  width: 150px; /* 썸네일 크기 고정 */
+  height: 150px;
   border: 1px solid var(--border-color);
-  background-color: var(--secondary-bg);
-  box-shadow: var(--shadow-medium);
-  border-radius: 12px;
-  gap: 15px;
-  width: 100%; /* 부모 컨테이너의 100%를 사용 */
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 10px; /* 텍스트 에어리어와의 간격 */
+  flex-shrink: 0; /* 줄어들지 않도록 */
+}
+
+.image-thumbnail {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* 이미지가 컨테이너를 채우도록 */
+  display: block;
+}
+
+/* 이미지 제거 버튼 */
+.clear-image-button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background-color: rgba(0, 0, 0, 0.6);
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: background-color 0.2s;
+  padding: 0;
+}
+
+.clear-image-button:hover {
+  background-color: rgba(0, 0, 0, 0.8);
+}
+
+.clear-image-button img {
+  width: 12px;
+  height: 12px;
+  filter: invert(1); /* 흰색으로 보이도록 */
 }

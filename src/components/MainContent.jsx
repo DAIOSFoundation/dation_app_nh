@@ -1,22 +1,25 @@
 // src/components/MainContent.jsx
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState, useCallback } from 'react';
 import './MainContent.css';
 import PromptCard from './PromptCard';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenerativeAI } from '@google/generative-ai'; // 이 부분은 이제 직접 사용하지 않고 geminiApi.js를 통해 사용
 import InputBox from './InputBox';
 import ReactMarkdown from 'react-markdown'; // ReactMarkdown import
 import remarkGfm from 'remark-gfm'; // GitHub Flavored Markdown 지원
 import rehypeRaw from 'rehype-raw'; // HTML 렌더링 지원 (필요시)
+import { getGeminiTextResponse } from '../utils/geminiApi'; // 변경된 함수 임포트
 
-const API_KEY = import.meta.env.VITE_MAIN_LLM_API_KEY;
-const genAI = new GoogleGenerativeAI(API_KEY);
-const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+// API_KEY와 genAI, model 선언은 geminiApi.js로 이동했으므로 여기서는 제거
+// const API_KEY = import.meta.env.VITE_MAIN_LLM_API_KEY;
+// const genAI = new GoogleGenerativeAI(API_KEY);
+// const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
 function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates, handleSaveChat, addApiCallLog }) {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedPromptCardId, setSelectedPromptCardId] = useState(null);
+  const [pastedImage, setPastedImage] = useState(null); // 추가: 클립보드 이미지 상태
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -47,22 +50,37 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
     };
   }, [handleSaveChat, chatHistory]); // handleSaveChat과 chatHistory를 의존성 배열에 추가
 
-  const handleSendMessage = async () => {
-    if (currentPromptInput.trim() === '' || isLoading) return;
+  // 이미지 붙여넣기 핸들러 (InputBox에서 호출됨)
+  const handlePasteImage = useCallback((imageFile, imageUrl) => {
+    setPastedImage({ file: imageFile, url: imageUrl });
+  }, []);
 
-    const userMessage = { role: 'user', content: currentPromptInput.trim() };
+  // 이미지 제거 핸들러 (InputBox에서 호출됨)
+  const handleClearImage = useCallback(() => {
+    setPastedImage(null);
+  }, []);
+
+  const handleSendMessage = async () => {
+    if (currentPromptInput.trim() === '' && !pastedImage || isLoading) return;
+
+    // 대화 기록에 사용자 메시지 추가 (이미지 포함)
+    const userMessage = { 
+      role: 'user', 
+      text: currentPromptInput.trim(),
+      ...(pastedImage && { image: { url: pastedImage.url, file: pastedImage.file } }) // 이미지 데이터 추가
+    };
     setChatHistory((prev) => [...prev, userMessage]);
     setCurrentPromptInput('');
+    setPastedImage(null); // 이미지 전송 후 초기화
     setIsLoading(true);
 
     addApiCallLog('LLM', 'LLM이 사용자 질의를 분석 중입니다.');
 
     try {
-      const result = await model.generateContent(currentPromptInput.trim());
-      const response = await result.response;
-      const text = response.text();
+      // getGeminiTextResponse 함수를 사용하여 텍스트와 이미지 함께 전송
+      const text = await getGeminiTextResponse(userMessage.text, userMessage.image?.file);
 
-      setChatHistory((prev) => [...prev, { role: 'model', content: text }]);
+      setChatHistory((prev) => [...prev, { role: 'model', text: text }]);
       addApiCallLog('LLM', 'LLM이 응답을 생성했습니다.');
       // 시뮬레이션된 출처 로그 추가
       addApiCallLog('Source', '🧇 검색 출처: 사내 위키 "그릴리 제품군 BOM 정보"');
@@ -70,7 +88,7 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
 
     } catch (error) {
       console.error('Error calling Gemini API:', error);
-      setChatHistory((prev) => [...prev, { role: 'model', content: '죄송합니다. 메시지를 처리하는 데 문제가 발생했습니다. 다시 시도해 주세요.' }]);
+      setChatHistory((prev) => [...prev, { role: 'model', text: '죄송합니다. 메시지를 처리하는 데 문제가 발생했습니다. 다시 시도해 주세요.' }]);
       addApiCallLog('LLM', 'LLM 응답 생성 실패');
     } finally {
       setIsLoading(false);
@@ -104,9 +122,14 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
           chatHistory.map((msg, index) => (
             <div key={index} className={`chat-message ${msg.role}`}>
               <div className="message-bubble">
+                {msg.image && ( // 이미지가 있을 경우 썸네일 표시
+                  <div className="message-image-container">
+                    <img src={msg.image.url} alt="Pasted" className="message-image-thumbnail" />
+                  </div>
+                )}
                 {/* ReactMarkdown을 사용하여 마크다운 렌더링 */}
                 <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-                  {msg.content}
+                  {msg.text}
                 </ReactMarkdown>
               </div>
             </div>
@@ -143,6 +166,9 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
         isLoading={isLoading}
         placeholder="How can I help you?"
         inputRef={inputRef}
+        pastedImage={pastedImage} // 추가: pastedImage prop 전달
+        onPasteImage={handlePasteImage} // 추가: onPasteImage prop 전달
+        onClearImage={handleClearImage} // 추가: onClearImage prop 전달
       />
     </div>
   );

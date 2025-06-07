@@ -12,6 +12,27 @@ const genAI = new GoogleGenerativeAI(API_KEY);
 const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' }); // 적절한 모델 사용
 
 /**
+ * Converts a File object to a GoogleGenerativeAI.Part object for inline data.
+ * @param {File} file - The file to convert.
+ * @returns {Promise<import('@google/generative-ai').Part>} A promise that resolves to a Generative Part object.
+ */
+async function fileToGenerativePart(file) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            const base64Data = reader.result.split(',')[1]; // Get base64 string
+            resolve({
+                inlineData: {
+                    data: base64Data,
+                    mimeType: file.type,
+                },
+            });
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+/**
  * Gemini API를 호출하여 사용자 입력과 제공된 의도 매핑을 기반으로 가장 유사한 의도를 식별합니다.
  * @param {string} userMessage - 사용자의 입력 메시지
  * @param {Object} intentMapping - 의도 키와 해당 질문 목록을 포함하는 객체 (예: {"BOM_STEP_0": ["그릴리 BOM 확인"]})
@@ -45,10 +66,22 @@ export const getGeminiIntent = async (userMessage, intentMapping) => {
     }
 };
 
-// 필요한 경우 일반 텍스트 생성용 함수도 추가할 수 있습니다.
-export const getGeminiTextResponse = async (promptText) => {
+/**
+ * Gemini API를 호출하여 텍스트 또는 텍스트와 이미지를 포함한 응답을 생성합니다.
+ * @param {string} promptText - 사용자의 텍스트 입력.
+ * @param {File | null} imageFile - 사용자가 첨부한 이미지 파일 (선택 사항).
+ * @returns {Promise<string>} - Gemini API의 응답 텍스트.
+ */
+export const getGeminiTextResponse = async (promptText, imageFile = null) => {
     try {
-        const result = await model.generateContent(promptText);
+        const parts = [{ text: promptText }];
+
+        if (imageFile) {
+            const imagePart = await fileToGenerativePart(imageFile);
+            parts.push(imagePart);
+        }
+
+        const result = await model.generateContent({ contents: [{ role: 'user', parts }] });
         const response = await result.response;
         return response.text();
     } catch (error) {
