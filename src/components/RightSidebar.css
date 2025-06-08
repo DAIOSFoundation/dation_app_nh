@@ -75,6 +75,7 @@
   border-radius: 8px;
   font-size: 0.85rem;
   display: flex;
+  flex-direction: column; /* 변경: 세로 정렬 */
   align-items: flex-start;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 
@@ -83,12 +84,21 @@
   animation: fade-in-right 0.4s ease-out forwards;
 }
 
-.api-call-log-item::before {
-  content: '▶'; /* 화살표 아이콘 변경 */
+/* NEW: 로그 헤더 (타임스탬프 + 타입) */
+.log-header {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 5px; /* 헤더와 메시지 사이 간격 */
+  width: 100%;
+}
+
+/* NEW: 화살표 아이콘 */
+.log-arrow {
   font-weight: bold;
   margin-right: 8px;
   font-size: 1em;
-  line-height: 1.2; /* 텍스트와 정렬 맞춤 */
+  line-height: 1.2;
+  flex-shrink: 0;
 }
 
 /* LLM type (새로 추가) */
@@ -97,7 +107,7 @@
   border: 1px solid #ff9999;
   color: #cc0000; /* Darker red for text */
 }
-.api-call-log-item.llm::before,
+.api-call-log-item.llm .log-arrow, /* NEW */
 .api-call-log-item.llm .log-timestamp,
 .api-call-log-item.llm .log-type {
   color: #cc0000; /* Apply text color to specific elements */
@@ -110,7 +120,7 @@
   border: 1px solid #7af5fa;
   color: #00838f; /* Darker shade for text */
 }
-.api-call-log-item.gemma::before,
+.api-call-log-item.gemma .log-arrow, /* NEW */
 .api-call-log-item.gemma .log-timestamp,
 .api-call-log-item.gemma .log-type {
   color: #00838f; /* Apply text color to specific elements */
@@ -122,7 +132,7 @@
   border: 1px solid green;
   color: #2e8b57; /* Darker green for text */
 }
-.api-call-log-item.data::before,
+.api-call-log-item.data .log-arrow, /* NEW */
 .api-call-log-item.data .log-timestamp,
 .api-call-log-item.data .log-type {
   color: #2e8b57; /* Apply text color to specific elements */
@@ -134,7 +144,7 @@
   border: 1px solid #555; /* Slightly lighter dark gray border */
   color: #ffffff; /* White text for contrast */
 }
-.api-call-log-item.api::before,
+.api-call-log-item.api .log-arrow, /* NEW */
 .api-call-log-item.api .log-timestamp,
 .api-call-log-item.api .log-type {
   color: #ffffff; /* Apply white color to specific elements */
@@ -148,18 +158,25 @@
   padding: 5px 15px; /* Half thinner */
   border-radius: 50px; /* More rounded */
   font-size: 0.8rem; /* Slightly smaller font */
+  flex-direction: row; /* 변경: Source 타입은 다시 가로 정렬 */
   justify-content: center; /* Center content */
   align-items: center; /* Center content vertically */
 }
 
-.api-call-log-item.source::before {
-  content: none; /* Remove the arrow icon */
+.api-call-log-item.source .log-header { /* NEW: Source 타입은 헤더 숨김 */
+  display: none;
 }
 
+/* 기존 log-type span에서 동적 클래스 제거 (이미 li에서 타입 클래스 처리) */
+/*
+.api-call-log-item.source::before {
+  content: none;
+}
 .api-call-log-item.source .log-timestamp,
 .api-call-log-item.source .log-type {
-  display: none; /* Hide timestamp and type labels for source logs */
+  display: none;
 }
+*/
 
 
 /* 로그 항목이 사라질 때 적용될 스타일 */
@@ -194,8 +211,13 @@
 */
 
 .log-message {
-  flex-grow: 1; /* 남은 공간 차지 */
+  flex-grow: 1; /* 남은 공간 차지 (세로 정렬이므로 의미가 다름) */
   word-break: break-word; /* 긴 메시지 줄바꿈 */
+  padding-left: calc(1em + 8px); /* NEW: 화살표와 타임스탬프 너비만큼 들여쓰기 */
+}
+
+.api-call-log-item.source .log-message { /* NEW: Source 타입은 들여쓰기 없음 */
+  padding-left: 0;
 }
 
 @keyframes fade-in-right {
@@ -208,4 +230,3 @@
     transform: translateX(0);
   }
 }
-

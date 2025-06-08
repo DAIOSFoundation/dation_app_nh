@@ -36,9 +36,13 @@ function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu }) {
                 className={`api-call-log-item ${log.status === 'fading-out' ? 'fading-out' : ''} ${log.type.toLowerCase()}`} 
                 style={{ animationDelay: `${index * 0.1}s` }} // 순차적 애니메이션
               >
-                <span className="log-timestamp">[{log.timestamp}]</span>
-                {/* log-type span에서 동적 클래스 제거 (이미 li에서 타입 클래스 처리) */}
-                <span className="log-type">{log.type}:</span>
+                {log.type !== 'Source' && ( // Only show arrow, timestamp, and type for non-source types
+                  <div className="log-header">
+                    <span className="log-arrow">▶</span>
+                    <span className="log-timestamp">[{log.timestamp}]</span>
+                    <span className="log-type">{log.type}:</span>
+                  </div>
+                )}
                 <span className="log-message">{log.message}</span>
               </li>
             ))}
@@ -50,4 +54,3 @@ function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu }) {
 }
 
 export default RightSidebar;
-
