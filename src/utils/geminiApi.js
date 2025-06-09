@@ -47,8 +47,8 @@ export const getGeminiIntent = async (userMessage, intentMapping) => {
     ${intentString}
     제공된 리스트 중에서 의미적으로 가장 유사한 의도를 가진 리스트로 부터 매칭된 것을 선택.
     JSON object 포맷으로만 응답 : { "matched_intent": "INTENT_KEY" }
-    If no strong match is found, respond with: { "matched_intent": "NONE" }.
-    Do not include any other text or explanation.`;
+    만약 적합한 의도가 매칭되지 않으면, 응답은 : { "matched_intent": "NONE" } 으로 출력.
+    한국어로만 응답할것`;
 
     try {
         const result = await model.generateContent(prompt);

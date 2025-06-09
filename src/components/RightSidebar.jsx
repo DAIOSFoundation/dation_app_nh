@@ -94,7 +94,13 @@ function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu, lastLl
                     <>
                       {log.sourceInfo && ( // NEW: Source metadata
                         <span className="log-source-metadata">
-                          {log.sourceInfo}
+                          {log.fileUrl ? ( // file_url이 있으면 링크로 표시
+                            <a href={log.fileUrl} target="_blank" rel="noopener noreferrer" className="source-link">
+                              {log.sourceInfo}
+                            </a>
+                          ) : (
+                            log.sourceInfo
+                          )}
                           {/* log.similarity && ` (유사도: ${parseFloat(log.similarity).toFixed(0)}%)`} */} {/* RAG 유사도 제거 */}
                           {log.llmContentSimilarity !== undefined && ` (LLM 연관성: ${parseFloat(log.llmContentSimilarity).toFixed(0)}%)`} {/* LLM 출력과의 유사도 */}
                         </span>

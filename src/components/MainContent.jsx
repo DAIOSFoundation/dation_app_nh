@@ -7,6 +7,7 @@ import ReactMarkdown from 'react-markdown'; // ReactMarkdown import
 import remarkGfm from 'remark-gfm'; // GitHub Flavored Markdown 지원
 import rehypeRaw from 'rehype-raw'; // HTML 렌더링 지원 (필요시)
 import { getGeminiTextResponse } from '../utils/geminiApi'; // 변경된 함수 임포트
+import { calculateSimilarity } from '../utils/textSimilarity'; // NEW: 유사도 계산 함수 임포트
 
 // addApiCallLog, clearSourceLogs, updateApiCallLog, setLastLlmOutput prop을 추가
 function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates, handleSaveChat, addApiCallLog, clearSourceLogs, updateApiCallLog, setLastLlmOutput }) {
@@ -91,17 +92,27 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
         // 유사도(similarity) 기준으로 문서 정렬
         ragData.data.documents.sort((a, b) => parseFloat(b.similarity) - parseFloat(a.similarity));
 
-        // page_content는 LLM context로만 사용하고, UI에는 직접 노출하지 않습니다.
-        ragContext = ragData.data.documents.map(doc => doc.page_content).join('\n\n---\n\n');
-        
-        // Source 로그 추가 (정렬된 순서대로)
-        ragData.data.documents.forEach(doc => {
-          if (doc.metadata && doc.metadata.source) {
-            // Source 로그의 message는 비워두고, sourceInfo에 출처 정보를 담습니다.
-            // page_content는 유사도 계산에만 사용되며, UI에 직접 출력되지 않습니다.
-            addApiCallLog('Source', '', doc.similarity, `🧇 출처: ${doc.metadata.source}`, doc.page_content); // NEW: doc.page_content 전달
-          }
+        // NEW: 사용자 입력 메시지와 page_content의 유사도 5% 미만인 문서 필터링
+        const filteredDocuments = ragData.data.documents.filter(doc => {
+          const contentSimilarity = calculateSimilarity(userMessage.text, doc.page_content);
+          return contentSimilarity >= 5; // 유사도가 5% 이상인 문서만 유지
         });
+
+        if (filteredDocuments.length > 0) {
+          // page_content는 LLM context로만 사용하고, UI에는 직접 노출하지 않습니다.
+          ragContext = filteredDocuments.map(doc => doc.page_content).join('\n\n---\n\n');
+          
+          // Source 로그 추가 (필터링되고 정렬된 순서대로)
+          filteredDocuments.forEach(doc => {
+            if (doc.metadata && doc.metadata.source) {
+              // Source 로그의 message는 비워두고, sourceInfo에 출처 정보를 담습니다.
+              // page_content는 유사도 계산에만 사용되며, UI에 직접 출력되지 않습니다.
+              addApiCallLog('Source', '', doc.similarity, `🧇 출처: ${doc.metadata.source}`, doc.page_content, doc.metadata.file_url); // NEW: doc.metadata.file_url 전달
+            }
+          });
+        } else {
+          addApiCallLog('API', `유사도 5% 이상인 관련 자료를 찾을 수 없습니다.`);
+        }
       } else {
         addApiCallLog('API', '관련 자료를 찾을 수 없습니다.');
       }

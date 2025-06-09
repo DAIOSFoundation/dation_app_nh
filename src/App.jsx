@@ -33,7 +33,7 @@ function App() {
   }, []);
 
   // API 호출 로그를 추가하는 함수 (로그 ID 반환)
-  const addApiCallLog = useCallback((type, message, similarity = null, sourceInfo = null, documentContent = null) => { // similarity, sourceInfo, documentContent 인자 추가
+  const addApiCallLog = useCallback((type, message, similarity = null, sourceInfo = null, documentContent = null, fileUrl = null) => { // similarity, sourceInfo, documentContent, fileUrl 인자 추가
     let newLogId;
     setApiCallLogs(prevLogs => {
       newLogId = prevLogs.length > 0 ? Math.max(...prevLogs.map(log => log.id)) + 1 : 1;
@@ -45,7 +45,8 @@ function App() {
         status: 'active', // 새 로그는 'active' 상태로 시작
         ...(similarity !== null && { similarity }), // similarity가 제공되면 추가
         ...(sourceInfo && { sourceInfo }), // sourceInfo가 제공되면 추가
-        ...(documentContent && { documentContent }) // NEW: documentContent가 제공되면 추가
+        ...(documentContent && { documentContent }), // NEW: documentContent가 제공되면 추가
+        ...(fileUrl && { fileUrl }) // NEW: fileUrl이 제공되면 추가
       };
 
       const updatedLogs = [...prevLogs, newLog];

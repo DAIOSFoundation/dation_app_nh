@@ -217,6 +217,17 @@
   /* margin-left: 5px; 기존 인라인 스타일 대신 CSS로 관리 */
 }
 
+.api-call-log-item.source .source-link { /* NEW */
+  color: #5c4b00; /* Darker text for contrast, same as parent */
+  text-decoration: underline; /* Underline to indicate link */
+  cursor: pointer;
+}
+
+.api-call-log-item.source .source-link:hover { /* NEW */
+  color: #007bff; /* A standard blue for hover effect */
+}
+
+
 /* 기존 log-type span에서 동적 클래스 제거 (이미 li에서 타입 클래스 처리) */
 /*
 .log-type.gemini {
