@@ -113,6 +113,34 @@
   color: #cc0000; /* Apply text color to specific elements */
 }
 
+/* NEW: LLM 로딩 애니메이션 */
+.api-call-log-item.llm .loading-dots {
+  display: inline-block; /* 점들이 한 줄에 표시되도록 */
+  margin-left: 5px;
+  font-size: 1em;
+  line-height: 1; /* 텍스트와 정렬되도록 */
+}
+
+.api-call-log-item.llm .loading-dots span {
+  opacity: 0;
+  animation: dot-blink 1.4s infinite steps(1, start);
+}
+
+.api-call-log-item.llm .loading-dots span:nth-child(1) {
+  animation-delay: 0s;
+}
+.api-call-log-item.llm .loading-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.api-call-log-item.llm .loading-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dot-blink {
+  0%, 80%, 100% { opacity: 0; }
+  40% { opacity: 1; }
+}
+
 
 /* LLM (Gemma) type */
 .api-call-log-item.gemma {
@@ -156,50 +184,40 @@
   border: 1px solid #ffe81f; /* Brighter yellow border */
   color: #5c4b00; /* Darker text for contrast */
   padding: 5px 15px; /* Half thinner */
-  border-radius: 50px; /* More rounded */
+  border-radius: 8px; /* More standard rounded corners */
   font-size: 0.8rem; /* Slightly smaller font */
-  flex-direction: row; /* 변경: Source 타입은 다시 가로 정렬 */
-  justify-content: center; /* Center content */
-  align-items: center; /* Center content vertically */
+  flex-direction: column; /* 다시 세로 정렬 */
+  justify-content: flex-start; /* Left align content */
+  align-items: flex-start; /* Top align content vertically */
 }
 
-.api-call-log-item.source .log-header { /* NEW: Source 타입은 헤더 숨김 */
-  display: none;
+/* NEW: Source 타입의 log-header 내부 요소 조정 */
+.api-call-log-item.source .log-header { 
+  display: flex; /* 헤더 다시 보이게 */
+  justify-content: flex-start;
+  align-items: baseline;
+  margin-bottom: 3px; /* 헤더와 메시지 사이 간격 줄임 */
+}
+
+.api-call-log-item.source .log-arrow, 
+.api-call-log-item.source .log-timestamp,
+.api-call-log-item.source .log-type { /* log-type도 이제 숨김 */
+  display: none; 
+}
+
+.api-call-log-item.source .log-similarity {
+  font-weight: bold;
+  color: #5c4b00; /* Source 타입 텍스트 색상 적용 */
+  margin-right: 8px; /* 유사도와 출처 정보 사이 간격 */
+}
+
+.api-call-log-item.source .log-source-metadata { /* NEW: Source metadata 스타일 */
+  font-size: 0.75rem; /* 작게 표시 */
+  opacity: 0.8; /* 약간 흐리게 */
+  /* margin-left: 5px; 기존 인라인 스타일 대신 CSS로 관리 */
 }
 
 /* 기존 log-type span에서 동적 클래스 제거 (이미 li에서 타입 클래스 처리) */
-/*
-.api-call-log-item.source::before {
-  content: none;
-}
-.api-call-log-item.source .log-timestamp,
-.api-call-log-item.source .log-type {
-  display: none;
-}
-*/
-
-
-/* 로그 항목이 사라질 때 적용될 스타일 */
-.api-call-log-item.fading-out {
-  opacity: 0;
-  transform: translateX(-20px); /* 좌측으로 이동하며 사라짐 */
-}
-
-.log-timestamp {
-  font-weight: 500;
-  margin-right: 5px;
-  /* color는 각 타입별 클래스에서 설정 */
-  flex-shrink: 0; /* 줄바꿈 방지 */
-}
-
-.log-type {
-  font-weight: bold;
-  margin-right: 5px;
-  /* color는 각 타입별 클래스에서 설정 */
-  flex-shrink: 0; /* 줄바꿈 방지 */
-}
-
-/* 기존 log-type.gemini 및 log-type.api 스타일 제거 */
 /*
 .log-type.gemini {
   color: #1a73e8;
@@ -219,6 +237,12 @@
 .api-call-log-item.source .log-message { /* NEW: Source 타입은 들여쓰기 없음 */
   padding-left: 0;
 }
+
+/* NEW: Fading-out animation */
+.api-call-log-item.fading-out {
+  opacity: 0;
+}
+
 
 @keyframes fade-in-right {
   from {

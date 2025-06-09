@@ -15,7 +15,7 @@ const model = genAI.getGenerativeModel({ model: 'gemma-3-27b-it' }); // 적절�
 /**
  * Converts a File object to a GoogleGenerativeAI.Part object for inline data.
  * @param {File} file - The file to convert.
- * @returns {Promise<import('@google/generative-ai').Part>} A promise that resolves to a Generative Part object.
+ * @returns {Promise<import('@google-generative-ai').Part>} A promise that resolves to a Generative Part object.
  */
 async function fileToGenerativePart(file) {
     return new Promise((resolve) => {
@@ -71,11 +71,17 @@ export const getGeminiIntent = async (userMessage, intentMapping) => {
  * Gemini API를 호출하여 텍스트 또는 텍스트와 이미지를 포함한 응답을 생성합니다.
  * @param {string} promptText - 사용자의 텍스트 입력.
  * @param {File | null} imageFile - 사용자가 첨부한 이미지 파일 (선택 사항).
+ * @param {string | null} context - LLM에 제공할 추가 문맥 정보 (선택 사항).
  * @returns {Promise<{text: string, imageUrl?: string, imageMimeType?: string}>} - Gemini API의 응답 텍스트와 이미지 URL (있는 경우).
 */
-export const getGeminiTextResponse = async (promptText, imageFile = null) => {
+export const getGeminiTextResponse = async (promptText, imageFile = null, context = null) => {
     try {
-        const parts = [{ text: promptText }];
+        let finalPrompt = promptText;
+        if (context) {
+            finalPrompt = `[Context]:\n${context}\n\n[Question]:\n${promptText}`;
+        }
+        
+        const parts = [{ text: finalPrompt }];
 
         if (imageFile) {
             const imagePart = await fileToGenerativePart(imageFile);

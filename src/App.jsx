@@ -11,7 +11,7 @@ import { mockApi } from './api/mockApi';
 
 function App() {
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
-  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
+  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(true); // General 페이지에서 기본적으로 열려있도록 true로 변경
   const [selectedLLM, setSelectedLLM] = useState('Banya Gemma 27B Tuned');
   const [chatHistory, setChatHistory] = useState([]); // MainContent의 현재 대화 내용
   const [currentPromptInput, setCurrentPromptInput] = useState('');
@@ -32,21 +32,24 @@ function App() {
     loadSessions();
   }, []);
 
-  // API 호출 로그를 추가하는 함수
-  const addApiCallLog = useCallback((type, message) => {
+  // API 호출 로그를 추가하는 함수 (로그 ID 반환)
+  const addApiCallLog = useCallback((type, message, similarity = null, sourceInfo = null) => { // similarity, sourceInfo 인자 추가
+    let newLogId;
     setApiCallLogs(prevLogs => {
-      const newLogId = prevLogs.length > 0 ? Math.max(...prevLogs.map(log => log.id)) + 1 : 1;
+      newLogId = prevLogs.length > 0 ? Math.max(...prevLogs.map(log => log.id)) + 1 : 1;
       const newLog = {
         id: newLogId,
         type,
         message,
         timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-        status: 'active' // 새 로그는 'active' 상태로 시작
+        status: 'active', // 새 로그는 'active' 상태로 시작
+        ...(similarity !== null && { similarity }), // similarity가 제공되면 추가
+        ...(sourceInfo && { sourceInfo }) // sourceInfo가 제공되면 추가
       };
 
       const updatedLogs = [...prevLogs, newLog];
 
-      // 'Source' 타입이 아닌 로그만 3초 후 사라지도록 처리
+      // 'Source' 타입이 아닌 로그는 3초 후 사라지도록 처리 (LLM도 포함)
       if (type !== 'Source') {
         setTimeout(() => {
           setApiCallLogs(currentLogs =>
@@ -62,6 +65,33 @@ function App() {
         }, 3000); // 3초 지연 후 fade-out 시작
       }
 
+      return updatedLogs;
+    });
+    return newLogId; // 생성된 로그의 ID 반환
+  }, []);
+
+  // 특정 API 호출 로그의 상태를 업데이트하는 함수
+  const updateApiCallLog = useCallback((logId, newStatus, newMessage = null) => {
+    setApiCallLogs(prevLogs => {
+      const updatedLogs = prevLogs.map(log => {
+        if (log.id === logId) {
+          const updatedLog = { ...log, status: newStatus };
+          if (newMessage) {
+            updatedLog.message = newMessage;
+          }
+          return updatedLog;
+        }
+        return log;
+      });
+
+      // 'fading-out' 상태로 변경된 로그는 0.5초(CSS transition) 후에 실제로 제거
+      if (newStatus === 'fading-out') {
+        setTimeout(() => {
+          setApiCallLogs(currentLogs =>
+            currentLogs.filter(log => log.id !== logId) // 해당 ID를 가진 로그는 무조건 제거
+          );
+        }, 500);
+      }
       return updatedLogs;
     });
   }, []);
@@ -225,6 +255,7 @@ function App() {
             handleSaveChat={handleSaveChat}
             addApiCallLog={addApiCallLog} // addApiCallLog prop 추가
             clearSourceLogs={clearSourceLogs} // clearSourceLogs prop 추가
+            updateApiCallLog={updateApiCallLog} // updateApiCallLog prop 추가
           />
         )}
         {selectedMenu === 'Interaction' && (

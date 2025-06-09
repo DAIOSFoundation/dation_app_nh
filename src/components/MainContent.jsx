@@ -9,7 +9,7 @@ import rehypeRaw from 'rehype-raw'; // HTML 렌더링 지원 (필요시)
 import { getGeminiTextResponse } from '../utils/geminiApi'; // 변경된 함수 임포트
 
 // addApiCallLog, clearSourceLogs prop을 추가
-function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates, handleSaveChat, addApiCallLog, clearSourceLogs }) {
+function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates, handleSaveChat, addApiCallLog, clearSourceLogs, updateApiCallLog }) {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -72,12 +72,47 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
     setPastedImage(null); // 이미지 전송 후 초기화
     setIsLoading(true);
 
-    addApiCallLog('LLM', 'LLM이 사용자 질의를 분석 중입니다.');
+    const llmLogId = addApiCallLog('LLM', 'LLM이 사용자 질의를 분석 중입니다.'); // LLM 로그 ID 저장
+
+    let ragContext = null; // RAG API로부터 얻을 context
+    const ragApiUrl = `https://api.banya.ai/api/v1/rag/retriever/food?question=${encodeURIComponent(userMessage.text)}`;
 
     try {
-      // getGeminiTextResponse 함수를 사용하여 텍스트와 이미지 함께 전송
-      // 반환 값이 객체 형태로 변경됨
-      const geminiResponse = await getGeminiTextResponse(userMessage.text, userMessage.image?.file);
+      addApiCallLog('API', '관련 자료 검색 중...');
+      const ragResponse = await fetch(`/api${ragApiUrl}`);
+      if (!ragResponse.ok) {
+        throw new Error(`RAG API error: ${ragResponse.statusText}`);
+      }
+      const ragData = await ragResponse.json();
+      addApiCallLog('API', '관련 자료 검색 완료.');
+
+      if (ragData.data && ragData.data.documents && ragData.data.documents.length > 0) {
+        // 유사도(similarity) 기준으로 문서 정렬
+        ragData.data.documents.sort((a, b) => parseFloat(b.similarity) - parseFloat(a.similarity));
+
+        // page_content는 LLM context로만 사용하고, UI에는 직접 노출하지 않습니다.
+        ragContext = ragData.data.documents.map(doc => doc.page_content).join('\n\n---\n\n');
+        
+        // Source 로그 추가 (정렬된 순서대로)
+        ragData.data.documents.forEach(doc => {
+          if (doc.metadata && doc.metadata.source) {
+            // Source 로그의 message는 비워두고, sourceInfo에 출처 정보를 담습니다.
+            // page_content는 유사도 계산에만 사용되며, UI에 직접 출력되지 않습니다.
+            addApiCallLog('Source', '', doc.similarity, `🧇 출처: ${doc.metadata.source}`);
+          }
+        });
+      } else {
+        addApiCallLog('API', '관련 자료를 찾을 수 없습니다.');
+      }
+    } catch (ragError) {
+      console.error('Error fetching RAG context:', ragError);
+      addApiCallLog('API', `관련 자료 검색 실패: ${ragError.message}`);
+      // RAG API 호출 실패 시에도 LLM 호출은 계속 진행 (context 없이)
+    }
+
+    try {
+      // getGeminiTextResponse 함수를 사용하여 텍스트, 이미지, 그리고 RAG context 함께 전송
+      const geminiResponse = await getGeminiTextResponse(userMessage.text, userMessage.image?.file, ragContext);
       
       const modelMessage = {
         role: 'model',
@@ -93,15 +128,15 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
       }
 
       setChatHistory((prev) => [...prev, modelMessage]);
-      addApiCallLog('LLM', 'LLM이 응답을 생성했습니다.');
-      // 시뮬레이션된 출처 로그 추가
-      addApiCallLog('Source', '🧇 검색 출처: 사내 위키 "그릴리 제품군 BOM 정보"');
-      addApiCallLog('Source', '🧇 답변 출처: "2024년 1월 생산 보고서"');
+      updateApiCallLog(llmLogId, 'fading-out', 'LLM이 응답을 생성했습니다.'); // LLM 로그 업데이트 및 사라지게 함
+      // 시뮬레이션된 출처 로그 추가 (기존 시뮬레이션은 RAG에서 처리되므로 제거)
+      // addApiCallLog('Source', '🧇 검색 출처: 사내 위키 "그릴리 제품군 BOM 정보"');
+      // addApiCallLog('Source', '🧇 답변 출처: "2024년 1월 생산 보고서"');
 
     } catch (error) {
       console.error('Error calling Gemini API:', error);
       setChatHistory((prev) => [...prev, { role: 'model', text: '죄송합니다. 메시지를 처리하는 데 문제가 발생했습니다. 다시 시도해 주세요.' }]);
-      addApiCallLog('LLM', 'LLM 응답 생성 실패');
+      updateApiCallLog(llmLogId, 'fading-out', 'LLM 응답 생성 실패'); // LLM 로그 업데이트 및 사라지게 함
     } finally {
       setIsLoading(false);
       inputRef.current?.focus();
