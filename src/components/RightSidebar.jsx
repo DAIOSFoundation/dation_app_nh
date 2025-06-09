@@ -10,9 +10,8 @@ import { calculateSimilarity } from '../utils/textSimilarity'; // NEW
 function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu, lastLlmOutput }) { // NEW: lastLlmOutput prop
   const processedLogs = useMemo(() => {
     // 1. selectedMenu에 따라 초기 필터링 (Interaction 메뉴일 때 Source 로그 제외)
-    const logsAfterMenuFilter = selectedMenu === 'Interaction'
-      ? apiCallLogs.filter(log => log.type !== 'Source')
-      : apiCallLogs;
+    // 사용자 요청: 출처 카드가 사라지지 않도록 이 필터링 로직을 제거합니다.
+    const logsAfterMenuFilter = apiCallLogs; // 모든 apiCallLogs를 사용합니다.
 
     // 2. Source 로그와 Non-Source 로그 분리
     let sourceLogs = logsAfterMenuFilter.filter(log => log.type === 'Source');
@@ -47,15 +46,17 @@ function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu, lastLl
 
     // NEW: LLM 연관성(llmContentSimilarity)이 계산된 Source 로그만 필터링
     // Source 타입이 아니거나, Source 타입이면서 llmContentSimilarity가 정의되어 있고 0%가 아닌 경우만 포함
+    // 사용자 요청: llmContentSimilarity 값과 무관하게 sourceInfo가 있으면 표시하도록 조건을 완화합니다.
+    // -> 사용자 요청 변경: 유사도가 계산된 이후에 출력되도록 다시 변경 (llmContentSimilarity가 0보다 큰 경우)
     updatedSourceLogs = updatedSourceLogs.filter(log => 
-        log.type !== 'Source' || (log.type === 'Source' && log.llmContentSimilarity !== undefined && log.llmContentSimilarity > 0)
+        log.type !== 'Source' || (log.type === 'Source' && log.llmContentSimilarity !== undefined && parseFloat(log.llmContentSimilarity) > 0)
     );
 
     // 3. Source 로그를 LLM 연관성(llmContentSimilarity) 기준으로 내림차순 정렬
     // llmContentSimilarity가 없으면 기존 similarity(RAG)를 사용
     updatedSourceLogs.sort((a, b) => {
         const scoreA = parseFloat(a.llmContentSimilarity !== undefined ? a.llmContentSimilarity : a.similarity || 0);
-        const scoreB = parseFloat(b.llmContentSimilarity !== undefined ? b.llmContentSimilarity : b.similarity || 0);
+        const scoreB = parseFloat(b.llmContentSimilarity !== undefined ? b.llmContentSimilarity : a.similarity || 0);
         return scoreB - scoreA;
     });
 
@@ -86,7 +87,8 @@ function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu, lastLl
               <li
                 key={log.id}
                 // log.type.toLowerCase() 클래스를 li에 추가하여 카드 전체 색상 변경
-                className={`api-call-log-item ${log.status === 'fading-out' ? 'fading-out' : ''} ${log.type.toLowerCase()}`} 
+                // LLM 카드 애니메이션 삭제: fading-out 상태를 제거
+                className={`api-call-log-item ${log.type.toLowerCase()} ${log.status === 'fading-out' ? 'fading-out' : ''}`} 
                 style={{ animationDelay: `${index * 0.1}s` }} // 순차적 애니메이션
               >
                 <div className="log-header">

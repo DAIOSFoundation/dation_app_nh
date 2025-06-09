@@ -252,6 +252,9 @@
 /* NEW: Fading-out animation */
 .api-call-log-item.fading-out {
   opacity: 0;
+  transform: scale(0.9); /* Add a subtle shrink effect for clearer transition */
+  /* 기존 animation을 무효화하여 transition이 작동하도록 함 */
+  animation: none;
 }
 
 

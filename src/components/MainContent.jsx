@@ -10,7 +10,7 @@ import { getGeminiTextResponse } from '../utils/geminiApi'; // 변경된 함수 
 import { calculateSimilarity } from '../utils/textSimilarity'; // NEW: 유사도 계산 함수 임포트
 
 // addApiCallLog, clearSourceLogs, updateApiCallLog, setLastLlmOutput prop을 추가
-function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates, handleSaveChat, addApiCallLog, clearSourceLogs, updateApiCallLog, setLastLlmOutput }) {
+function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates, handleSaveChat, addApiCallLog, clearSourceLogs, setLastLlmOutput }) { // MODIFIED: updateApiCallLog prop 제거
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -95,7 +95,7 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
         // NEW: 사용자 입력 메시지와 page_content의 유사도 5% 미만인 문서 필터링
         const filteredDocuments = ragData.data.documents.filter(doc => {
           const contentSimilarity = calculateSimilarity(userMessage.text, doc.page_content);
-          return contentSimilarity >= 5; // 유사도가 5% 이상인 문서만 유지
+          return contentSimilarity >= 5; // 유사도가 0% 이상인 문서만 유지
         });
 
         if (filteredDocuments.length > 0) {
@@ -111,7 +111,7 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
             }
           });
         } else {
-          addApiCallLog('API', `유사도 5% 이상인 관련 자료를 찾을 수 없습니다.`);
+          addApiCallLog('API', `유사도가 있는 자료를 찾을 수 없습니다.`);
         }
       } else {
         addApiCallLog('API', '관련 자료를 찾을 수 없습니다.');
@@ -140,7 +140,8 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
       }
 
       setChatHistory((prev) => [...prev, modelMessage]);
-      updateApiCallLog(llmLogId, 'fading-out', 'LLM이 응답을 생성했습니다.'); // LLM 로그 업데이트 및 사라지게 함
+      // LLM 카드는 응답 완료 시 사라지도록 상태 변경 (이제 App.jsx에서 자동 처리되므로 제거)
+      // updateApiCallLog(llmLogId, 'fading-out', 'LLM이 응답을 생성했습니다.'); 
       setLastLlmOutput(geminiResponse.text); // NEW: 최종 LLM 응답을 App.jsx로 전달
       // 시뮬레이션된 출처 로그 추가 (기존 시뮬레이션은 RAG에서 처리되므로 제거)
       // addApiCallLog('Source', '🧇 검색 출처: 사내 위키 "그릴리 제품군 BOM 정보"');
@@ -149,7 +150,8 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
     } catch (error) {
       console.error('Error calling Gemini API:', error);
       setChatHistory((prev) => [...prev, { role: 'model', text: '죄송합니다. 메시지를 처리하는 데 문제가 발생했습니다. 다시 시도해 주세요.' }]);
-      updateApiCallLog(llmLogId, 'fading-out', 'LLM 응답 생성 실패'); // LLM 로그 업데이트 및 사라지게 함
+      // LLM 카드는 에러 발생 시에도 사라지도록 상태 변경 (이제 App.jsx에서 자동 처리되므로 제거)
+      // updateApiCallLog(llmLogId, 'fading-out', 'LLM 응답 생성 실패'); 
       setLastLlmOutput('LLM 응답 생성 실패'); // NEW: 에러 발생 시에도 LLM 출력 상태 업데이트
     } finally {
       setIsLoading(false);

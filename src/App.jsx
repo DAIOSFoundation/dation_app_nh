@@ -1,5 +1,5 @@
 // src/App.jsx
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import './App.css';
 import LeftSidebar from './components/LeftSidebar';
 import TopHeader from './components/TopHeader';
@@ -51,8 +51,8 @@ function App() {
 
       const updatedLogs = [...prevLogs, newLog];
 
-      // 'Source' 타입이 아닌 로그는 3초 후 사라지도록 처리 (LLM도 포함)
-      if (type !== 'Source') {
+      // 'Source' 타입이 아닌 모든 로그는 3초 후 사라지도록 처리 (LLM 포함)
+      if (type !== 'Source') { // MODIFIED: LLM 타입에 대한 예외 조건 제거
         setTimeout(() => {
           setApiCallLogs(currentLogs =>
             currentLogs.map(log =>
@@ -72,31 +72,30 @@ function App() {
     return newLogId; // 생성된 로그의 ID 반환
   }, []);
 
-  // 특정 API 호출 로그의 상태를 업데이트하는 함수
+  // 특정 API 호출 로그의 상태를 업데이트하는 함수 (이제 MainContent에서 LLM 카드 사라짐 로직에 사용되지 않음)
+  // 이 함수는 더 이상 외부에서 호출되지 않으므로 제거합니다.
+  /*
   const updateApiCallLog = useCallback((logId, newStatus, newMessage = null) => {
+    // 1. 먼저 로그의 상태를 업데이트하여 UI에 fading-out 클래스가 적용되도록 합니다.
     setApiCallLogs(prevLogs => {
-      const updatedLogs = prevLogs.map(log => {
+      return prevLogs.map(log => {
         if (log.id === logId) {
-          const updatedLog = { ...log, status: newStatus };
-          if (newMessage) {
-            updatedLog.message = newMessage;
-          }
-          return updatedLog;
+          return { ...log, status: newStatus, message: newMessage || log.message };
         }
         return log;
       });
-
-      // 'fading-out' 상태로 변경된 로그는 0.5초(CSS transition) 후에 실제로 제거
-      if (newStatus === 'fading-out') {
-        setTimeout(() => {
-          setApiCallLogs(currentLogs =>
-            currentLogs.filter(log => log.id !== logId) // 해당 ID를 가진 로그는 무조건 제거
-          );
-        }, 500);
-      }
-      return updatedLogs;
     });
-  }, []);
+
+    // 2. 만약 상태가 'fading-out'으로 변경되었다면, 일정 시간 후에 배열에서 해당 로그를 실제로 제거합니다.
+    if (newStatus === 'fading-out') {
+      setTimeout(() => {
+        setApiCallLogs(currentLogs =>
+          currentLogs.filter(log => log.id !== logId)
+        );
+      }, 500); // CSS transition duration과 동일하게 설정하여 애니메이션 완료 후 제거
+    }
+  }, []); // 의존성 배열 비워두기 (logId는 클로저로 캡처됨)
+  */
 
   // 'Source' 타입 로그만 초기화하는 함수
   const clearSourceLogs = useCallback(() => {
@@ -259,7 +258,7 @@ function App() {
             handleSaveChat={handleSaveChat}
             addApiCallLog={addApiCallLog} // addApiCallLog prop 추가
             clearSourceLogs={clearSourceLogs} // clearSourceLogs prop 추가
-            updateApiCallLog={updateApiCallLog} // updateApiCallLog prop 추가
+            // updateApiCallLog={updateApiCallLog} // REMOVED: LLM 카드 자동 사라짐 로직으로 인해 필요 없음
             setLastLlmOutput={handleLlmOutputChange} // NEW: LLM 출력 설정 함수 전달
           />
         )}
