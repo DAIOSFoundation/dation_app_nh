@@ -19,7 +19,7 @@ function App() {
   const [savedChatSessions, setSavedChatSessions] = useState([]); // <-- 저장된 챗 세션 목록
   const [selectedSavedSessionId, setSelectedSavedSessionId] = useState(null); // <-- 현재 로드된 저장 세션 ID
   const [apiCallLogs, setApiCallLogs] = useState([]); // 새로운 상태: API 호출 로그
-  const [lastLlmExplanation, setLastLlmExplanation] = useState(''); // NEW: 마지막 LLM 설명 저장
+  const [lastLlmOutput, setLastLlmOutput] = useState(''); // NEW: 마지막 LLM 출력 내용 저장 (Explanation에서 변경)
 
   // 앱 로드 시 localStorage에서 저장된 세션 불러오기
   useEffect(() => {
@@ -33,7 +33,7 @@ function App() {
   }, []);
 
   // API 호출 로그를 추가하는 함수 (로그 ID 반환)
-  const addApiCallLog = useCallback((type, message, similarity = null, sourceInfo = null) => { // similarity, sourceInfo 인자 추가
+  const addApiCallLog = useCallback((type, message, similarity = null, sourceInfo = null, documentContent = null) => { // similarity, sourceInfo, documentContent 인자 추가
     let newLogId;
     setApiCallLogs(prevLogs => {
       newLogId = prevLogs.length > 0 ? Math.max(...prevLogs.map(log => log.id)) + 1 : 1;
@@ -44,7 +44,8 @@ function App() {
         timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         status: 'active', // 새 로그는 'active' 상태로 시작
         ...(similarity !== null && { similarity }), // similarity가 제공되면 추가
-        ...(sourceInfo && { sourceInfo }) // sourceInfo가 제공되면 추가
+        ...(sourceInfo && { sourceInfo }), // sourceInfo가 제공되면 추가
+        ...(documentContent && { documentContent }) // NEW: documentContent가 제공되면 추가
       };
 
       const updatedLogs = [...prevLogs, newLog];
@@ -101,9 +102,9 @@ function App() {
     setApiCallLogs(prevLogs => prevLogs.filter(log => log.type !== 'Source'));
   }, []);
 
-  // LLM 설명 변경 핸들러
-  const handleLlmExplanationChange = useCallback((explanation) => {
-    setLastLlmExplanation(explanation);
+  // LLM 설명 변경 핸들러 -> LLM 출력 내용 변경 핸들러로 변경
+  const handleLlmOutputChange = useCallback((output) => {
+    setLastLlmOutput(output);
   }, []);
 
   // --- 챗 세션 저장 함수 ---
@@ -135,6 +136,7 @@ function App() {
     setSelectedSavedSessionId(sessionToLoad.id); // 선택된 세션 ID 업데이트
     setSelectedMenu('General'); // General 페이지로 이동
     clearSourceLogs(); // 새 세션 로드 시 출처 로그 초기화
+    setLastLlmOutput(''); // NEW: 새 세션 로드 시 LLM 출력 초기화
     alert(`대화 불러오기 완료: ${sessionToLoad.timestamp}`);
   };
 
@@ -147,7 +149,7 @@ function App() {
     setCurrentPromptInput(''); // 입력창도 초기화
     setSelectedSavedSessionId(null); // 선택된 저장 세션 해제
     setSelectedMenu('General'); // General 페이지로 이동 (확실히 General로 이동)
-    setLastLlmExplanation(''); // NEW: 새 채팅 시작 시 LLM 설명 초기화
+    setLastLlmOutput(''); // NEW: 새 채팅 시작 시 LLM 출력 초기화
     clearSourceLogs(); // 새 채팅 시작 시 출처 로그 초기화
   };
 
@@ -159,8 +161,8 @@ function App() {
       return;
     }
 
-    const appContent = lastLlmExplanation
-      ? `<p><strong>LLM Agent Process:</strong> ${lastLlmExplanation}</p><p>This application is now deployed!</p><p>Further interactive elements would appear here in a real deployment.</p>`
+    const appContent = lastLlmOutput // lastLlmExplanation 대신 lastLlmOutput 사용
+      ? `<p><strong>LLM Agent Process:</strong> ${lastLlmOutput}</p><p>This application is now deployed!</p><p>Further interactive elements would appear here in a real deployment.</p>`
       : `<p>No specific application content to deploy yet. Please interact with the LLM first.</p>`;
 
     newWindow.document.write(`
@@ -182,7 +184,7 @@ function App() {
       </html>
     `);
     newWindow.document.close();
-  }, [lastLlmExplanation]);
+  }, [lastLlmOutput]); // lastLlmExplanation 대신 lastLlmOutput 사용
 
 
   // 메뉴 선택 핸들러: Interaction 메뉴 선택 시 RightSidebar를 엽니다.
@@ -193,6 +195,7 @@ function App() {
     }
     // 메뉴 변경 시 Source 로그 초기화
     clearSourceLogs();
+    setLastLlmOutput(''); // NEW: 메뉴 변경 시 LLM 출력 초기화
   };
 
 
@@ -256,6 +259,7 @@ function App() {
             addApiCallLog={addApiCallLog} // addApiCallLog prop 추가
             clearSourceLogs={clearSourceLogs} // clearSourceLogs prop 추가
             updateApiCallLog={updateApiCallLog} // updateApiCallLog prop 추가
+            setLastLlmOutput={handleLlmOutputChange} // NEW: LLM 출력 설정 함수 전달
           />
         )}
         {selectedMenu === 'Interaction' && (
@@ -263,7 +267,7 @@ function App() {
             addApiCallLog={addApiCallLog}
             clearSourceLogs={clearSourceLogs} // clearSourceLogs prop 추가
             selectedLLM={selectedLLM}
-            onLlmExplanationChange={handleLlmExplanationChange} // NEW PROP
+            onLlmExplanationChange={handleLlmOutputChange} // NEW PROP: 이름 변경
           />
         )}
         {selectedMenu === 'Make Prompt' && (
@@ -276,6 +280,7 @@ function App() {
         toggleSidebar={() => setIsRightSidebarOpen(!isRightSidebarOpen)}
         apiCallLogs={apiCallLogs} // API 호출 로그 전달
         selectedMenu={selectedMenu} // selectedMenu prop 전달
+        lastLlmOutput={lastLlmOutput} // NEW: 마지막 LLM 출력 내용 전달
       />
     </div>
   );

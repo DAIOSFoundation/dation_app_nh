@@ -8,8 +8,8 @@ import remarkGfm from 'remark-gfm'; // GitHub Flavored Markdown 지원
 import rehypeRaw from 'rehype-raw'; // HTML 렌더링 지원 (필요시)
 import { getGeminiTextResponse } from '../utils/geminiApi'; // 변경된 함수 임포트
 
-// addApiCallLog, clearSourceLogs prop을 추가
-function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates, handleSaveChat, addApiCallLog, clearSourceLogs, updateApiCallLog }) {
+// addApiCallLog, clearSourceLogs, updateApiCallLog, setLastLlmOutput prop을 추가
+function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates, handleSaveChat, addApiCallLog, clearSourceLogs, updateApiCallLog, setLastLlmOutput }) {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -60,6 +60,7 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
 
     // 새 질의 시 기존 'Source' 타입 로그 초기화
     clearSourceLogs();
+    setLastLlmOutput(''); // NEW: 새 질의 시작 시 이전 LLM 출력 초기화
 
     // 대화 기록에 사용자 메시지 추가 (이미지 포함)
     const userMessage = { 
@@ -98,7 +99,7 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
           if (doc.metadata && doc.metadata.source) {
             // Source 로그의 message는 비워두고, sourceInfo에 출처 정보를 담습니다.
             // page_content는 유사도 계산에만 사용되며, UI에 직접 출력되지 않습니다.
-            addApiCallLog('Source', '', doc.similarity, `🧇 출처: ${doc.metadata.source}`);
+            addApiCallLog('Source', '', doc.similarity, `🧇 출처: ${doc.metadata.source}`, doc.page_content); // NEW: doc.page_content 전달
           }
         });
       } else {
@@ -129,6 +130,7 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
 
       setChatHistory((prev) => [...prev, modelMessage]);
       updateApiCallLog(llmLogId, 'fading-out', 'LLM이 응답을 생성했습니다.'); // LLM 로그 업데이트 및 사라지게 함
+      setLastLlmOutput(geminiResponse.text); // NEW: 최종 LLM 응답을 App.jsx로 전달
       // 시뮬레이션된 출처 로그 추가 (기존 시뮬레이션은 RAG에서 처리되므로 제거)
       // addApiCallLog('Source', '🧇 검색 출처: 사내 위키 "그릴리 제품군 BOM 정보"');
       // addApiCallLog('Source', '🧇 답변 출처: "2024년 1월 생산 보고서"');
@@ -137,6 +139,7 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
       console.error('Error calling Gemini API:', error);
       setChatHistory((prev) => [...prev, { role: 'model', text: '죄송합니다. 메시지를 처리하는 데 문제가 발생했습니다. 다시 시도해 주세요.' }]);
       updateApiCallLog(llmLogId, 'fading-out', 'LLM 응답 생성 실패'); // LLM 로그 업데이트 및 사라지게 함
+      setLastLlmOutput('LLM 응답 생성 실패'); // NEW: 에러 발생 시에도 LLM 출력 상태 업데이트
     } finally {
       setIsLoading(false);
       inputRef.current?.focus();

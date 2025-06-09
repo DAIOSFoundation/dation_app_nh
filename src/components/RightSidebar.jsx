@@ -2,10 +2,12 @@
 import React, { useMemo } from 'react';
 import './RightSidebar.css';
 import SidebarRightIcon from '../assets/Sidebar Right.png'; // 닫기 아이콘 임포트
+import { calculateSimilarity } from '../utils/textSimilarity'; // NEW
 
 // toggleSidebar prop을 추가
 // selectedMenu prop을 추가
-function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu }) {
+// lastLlmOutput prop을 추가
+function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu, lastLlmOutput }) { // NEW: lastLlmOutput prop
   const processedLogs = useMemo(() => {
     // 1. selectedMenu에 따라 초기 필터링 (Interaction 메뉴일 때 Source 로그 제외)
     const logsAfterMenuFilter = selectedMenu === 'Interaction'
@@ -13,17 +15,54 @@ function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu }) {
       : apiCallLogs;
 
     // 2. Source 로그와 Non-Source 로그 분리
-    const sourceLogs = logsAfterMenuFilter.filter(log => log.type === 'Source');
+    let sourceLogs = logsAfterMenuFilter.filter(log => log.type === 'Source');
     const nonSourceLogs = logsAfterMenuFilter.filter(log => log.type !== 'Source');
 
-    // 3. Source 로그를 유사도(similarity) 기준으로 내림차순 정렬
-    // similarity가 없는 경우를 대비하여 0으로 처리
-    sourceLogs.sort((a, b) => parseFloat(b.similarity || 0) - parseFloat(a.similarity || 0));
+    // NEW: Source 로그 중복 제거 로직
+    // sourceInfo를 기준으로 중복을 제거하고, 유사도(similarity)가 더 높은 로그를 유지합니다.
+    const uniqueSourceLogsMap = new Map(); // sourceInfo를 키로 사용
+    sourceLogs.forEach(log => {
+      if (log.sourceInfo) {
+        const existingLog = uniqueSourceLogsMap.get(log.sourceInfo);
+        // 맵에 없거나, 현재 로그의 유사도가 기존 로그보다 높으면 맵에 추가/업데이트
+        // 여기서의 similarity는 RAG의 question-document similarity를 의미
+        if (!existingLog || parseFloat(log.similarity || 0) > parseFloat(existingLog.similarity || 0)) {
+          uniqueSourceLogsMap.set(log.sourceInfo, log);
+        }
+      } else {
+        // sourceInfo가 없는 Source 로그는 ID를 키로 사용하여 고유하게 처리 (중복 제거 대상 아님)
+        uniqueSourceLogsMap.set(log.id, log);
+      }
+    });
+    sourceLogs = Array.from(uniqueSourceLogsMap.values());
+
+    // NEW: Source 로그에 LLM 출력 내용과의 유사도 계산하여 추가
+    let updatedSourceLogs = sourceLogs.map(log => {
+      if (log.type === 'Source' && lastLlmOutput && log.documentContent) {
+        const llmContentSimilarity = calculateSimilarity(lastLlmOutput, log.documentContent);
+        return { ...log, llmContentSimilarity: llmContentSimilarity };
+      }
+      return log;
+    });
+
+    // NEW: LLM 연관성(llmContentSimilarity)이 계산된 Source 로그만 필터링
+    // Source 타입이 아니거나, Source 타입이면서 llmContentSimilarity가 정의되어 있고 0%가 아닌 경우만 포함
+    updatedSourceLogs = updatedSourceLogs.filter(log => 
+        log.type !== 'Source' || (log.type === 'Source' && log.llmContentSimilarity !== undefined && log.llmContentSimilarity > 0)
+    );
+
+    // 3. Source 로그를 LLM 연관성(llmContentSimilarity) 기준으로 내림차순 정렬
+    // llmContentSimilarity가 없으면 기존 similarity(RAG)를 사용
+    updatedSourceLogs.sort((a, b) => {
+        const scoreA = parseFloat(a.llmContentSimilarity !== undefined ? a.llmContentSimilarity : a.similarity || 0);
+        const scoreB = parseFloat(b.llmContentSimilarity !== undefined ? b.llmContentSimilarity : b.similarity || 0);
+        return scoreB - scoreA;
+    });
 
     // 4. Source 로그를 먼저 배치하고, 그 뒤에 Non-Source 로그를 배치
     // Non-Source 로그는 기존 순서(대부분 시간순)를 유지
-    return [...sourceLogs, ...nonSourceLogs];
-  }, [apiCallLogs, selectedMenu]);
+    return [...updatedSourceLogs, ...nonSourceLogs]; // 업데이트된 소스 로그 사용
+  }, [apiCallLogs, selectedMenu, lastLlmOutput]); // NEW: lastLlmOutput을 의존성 배열에 추가
 
   return (
     <div className={`right-sidebar ${isOpen ? 'open' : 'closed'}`}>
@@ -53,11 +92,12 @@ function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu }) {
                 <div className="log-header">
                   {log.type === 'Source' ? (
                     <>
-                      {log.similarity && (
-                        <span className="log-similarity">{parseFloat(log.similarity).toFixed(0)}%</span>
-                      )}
                       {log.sourceInfo && ( // NEW: Source metadata
-                        <span className="log-source-metadata">{log.sourceInfo}</span>
+                        <span className="log-source-metadata">
+                          {log.sourceInfo}
+                          {/* log.similarity && ` (유사도: ${parseFloat(log.similarity).toFixed(0)}%)`} */} {/* RAG 유사도 제거 */}
+                          {log.llmContentSimilarity !== undefined && ` (LLM 연관성: ${parseFloat(log.llmContentSimilarity).toFixed(0)}%)`} {/* LLM 출력과의 유사도 */}
+                        </span>
                       )}
                     </>
                   ) : (

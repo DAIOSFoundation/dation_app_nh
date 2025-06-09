@@ -1,4 +1,5 @@
 // src/api/mockApi.js
+import { calculateSimilarity, preprocessText, getTermFrequency } from '../utils/textSimilarity';
 
 // BOM 데이터 정의 (layoutData에서 참조)
 const bomData = [
@@ -113,46 +114,9 @@ export const fixedLayoutData = [
     }
 ];
 
-// LLM이 문서 유사도를 계산하는 것을 시뮬레이션하는 헬퍼 함수
+// LLM이 문서 유사도를 계산하는 것을 시뮬레이션하는 헬퍼 함수 (단어 벡터 유사도 개념 반영)
 const calculateMockLLMSimilarity = (question, documentContent, docType = '') => {
-    let similarity = 0;
-    const qLower = question.toLowerCase();
-    const docLower = documentContent.toLowerCase();
-
-    // 1. 키워드 매칭 기반 유사도 (질문 단어가 문서에 포함될수록 점수 증가)
-    const questionWords = qLower.split(/\s+/).filter(word => word.length > 1); // 2글자 이상 단어만 추출
-    let matchedWords = 0;
-    questionWords.forEach(word => {
-        if (docLower.includes(word)) {
-            matchedWords++;
-        }
-    });
-
-    if (questionWords.length > 0) {
-        similarity += (matchedWords / questionWords.length) * 50; // 최대 50점
-    }
-
-    // 2. 특정 중요 키워드에 대한 가중치 (LLM이 중요하다고 판단할 만한 키워드)
-    if (docType.includes('bom') && (qLower.includes('bom') || qLower.includes('원재료'))) similarity += 20;
-    if (docType.includes('sop') && (qLower.includes('sop') || qLower.includes('절차') || qLower.includes('검사'))) similarity += 20;
-    if (qLower.includes('그릴리') || qLower.includes('grilly')) similarity += 10;
-    if (qLower.includes('전송') || qLower.includes('send') || qLower.includes('파일 업로드')) similarity += 15;
-
-    // 3. 문서 내용의 길이 (길이가 길수록 정보량이 많다고 가정, 최대 10점)
-    similarity += Math.min(10, docLower.length / 100);
-
-    // 4. 고정된 질문과의 직접적인 일치 (높은 유사도 부여)
-    fixedLayoutData.forEach(step => {
-        const stepQuestionsLower = step.question.map(q => q.toLowerCase());
-        if (stepQuestionsLower.some(q => qLower.includes(q))) {
-            similarity += 25; // 직접적인 질문 일치 시 높은 가중치
-        }
-    });
-    
-    // 유사도 점수 보정 및 클램핑
-    similarity = Math.max(0, Math.min(100, similarity + Math.random() * 10 - 5)); // 최종 점수에 약간의 랜덤성 추가
-
-    return similarity.toFixed(2);
+    return calculateSimilarity(question, documentContent, docType);
 };
 
 
@@ -172,24 +136,24 @@ const generateMockRAGDocuments = (question) => {
             source = "사내 위키: 그릴리 제품군 BOM 정보";
             docType = 'bom';
             documents.push({
-                page_content: content.substring(0, Math.min(content.length, 500)), // 실제 문서 내용은 길 수 있으므로 일부만
+                page_content: content.substring(0, Math.min(content.length, 1000)), // 실제 문서 내용은 길 수 있으므로 일부만
                 metadata: { source: source },
                 similarity: calculateMockLLMSimilarity(question, content, docType)
             });
         }
         // SOP 데이터에 대한 문서
-        if (step.api && step.api.url === '/sop' && step.data) {
+        if (step.api && step.api.url === '/sop' && sopData.length > 0) { // sopData가 비어있지 않은지 확인
             content = sopData.map(row => row.join(' ')).join('\n');
             source = "품질 관리 SOP: 원재료 검사 절차";
             docType = 'sop';
             documents.push({
-                page_content: content.substring(0, Math.min(content.length, 500)),
+                page_content: content.substring(0, Math.min(content.length, 1000)),
                 metadata: { source: source },
                 similarity: calculateMockLLMSimilarity(question, content, docType)
             });
         }
         // 기타 워크플로우 스텝에 대한 문서 (description 기반)
-        if (step.description) {
+        if (step.description && step.description.length > 0) {
             docType = 'workflow_description';
             documents.push({
                 page_content: step.description,
@@ -247,8 +211,8 @@ export const mockApi = {
 
     getFineTunedLLMResponse: async (userInput) => {
         await new Promise(resolve => setTimeout(resolve, 100));
-        return { 
-            explanation: "",
+        return {
+            explanation: "LLM이 사용자 질의를 분석하고, RAG 시스템을 통해 관련 문서를 검색하여 답변을 생성합니다. 필요한 경우 외부 API를 호출하여 추가 정보를 얻거나 작업을 수행합니다.",
             layout: fixedLayoutData,
             initialStepId: null
         };

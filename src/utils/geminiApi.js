@@ -42,11 +42,11 @@ async function fileToGenerativePart(file) {
 export const getGeminiIntent = async (userMessage, intentMapping) => {
     const intentString = JSON.stringify(intentMapping, null, 2); // 프롬프트에 JSON 형태로 삽입
 
-    const prompt = `Given the user's message: '${userMessage}'.
-    And a list of possible intents, each with associated keywords/phrases:
+    const prompt = `주어진 사용자 메시지: '${userMessage}'.
+    가능한 의도의 리스트와 관련된 키워드와 문장들 :
     ${intentString}
-    Identify the single best matching intent from the provided list based on semantic similarity.
-    Respond ONLY with a JSON object in the format: { "matched_intent": "INTENT_KEY" }
+    제공된 리스트 중에서 의미적으로 가장 유사한 의도를 가진 리스트로 부터 매칭된 것을 선택.
+    JSON object 포맷으로만 응답 : { "matched_intent": "INTENT_KEY" }
     If no strong match is found, respond with: { "matched_intent": "NONE" }.
     Do not include any other text or explanation.`;
 
@@ -77,7 +77,8 @@ export const getGeminiIntent = async (userMessage, intentMapping) => {
 export const getGeminiTextResponse = async (promptText, imageFile = null, context = null) => {
     try {
         let finalPrompt = promptText;
-        if (context) {
+        // context가 null이 아니며, 빈 문자열이 아닐 때만 컨텍스트를 프롬프트에 추가합니다.
+        if (context && context.trim() !== '') {
             finalPrompt = `[Context]:\n${context}\n\n[Question]:\n${promptText}`;
         }
         
