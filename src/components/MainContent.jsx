@@ -95,7 +95,7 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
         // NEW: 사용자 입력 메시지와 page_content의 유사도 5% 미만인 문서 필터링
         const filteredDocuments = ragData.data.documents.filter(doc => {
           const contentSimilarity = calculateSimilarity(userMessage.text, doc.page_content);
-          return contentSimilarity >= 5; // 유사도가 0% 이상인 문서만 유지
+          return contentSimilarity >= 0; // 유사도가 0% 이상인 문서만 유지
         });
 
         if (filteredDocuments.length > 0) {
