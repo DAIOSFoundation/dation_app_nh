@@ -1,4 +1,3 @@
-// src/components/MainContent.jsx
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import './MainContent.css';
 import PromptCard from './PromptCard';
@@ -8,6 +7,24 @@ import remarkGfm from 'remark-gfm'; // GitHub Flavored Markdown 지원
 import rehypeRaw from 'rehype-raw'; // HTML 렌더링 지원 (필요시)
 import { getGeminiTextResponse } from '../utils/geminiApi'; // 변경된 함수 임포트
 import { calculateSimilarity } from '../utils/textSimilarity'; // NEW: 유사도 계산 함수 임포트
+
+// Define API constants for RAG
+const BASE_RAG_API_PATH = '/api/v1/rag/retriever/food'; // The actual path on the banya.ai server
+const API_PROXY_PREFIX = '/api'; // The proxy prefix defined in vite.config.js
+
+// Function to construct the correct RAG API URL based on the environment
+const getRagApiUrl = (question) => {
+  const encodedQuestion = encodeURIComponent(question);
+  if (import.meta.env.DEV) {
+    // In development, use the Vite proxy.
+    // The proxy expects the path to be prefixed with '/api' which it then rewrites.
+    // So, '/api' + '/api/v1/rag/retriever/food' becomes 'https://api.banya.ai/api/v1/rag/retriever/food'
+    return `${API_PROXY_PREFIX}${BASE_RAG_API_PATH}?question=${encodedQuestion}`;
+  } else {
+    // In production, make a direct call to the full API endpoint.
+    return `https://api.banya.ai${BASE_RAG_API_PATH}?question=${encodedQuestion}`;
+  }
+};
 
 // addApiCallLog, clearSourceLogs, updateApiCallLog, setLastLlmOutput prop을 추가
 function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurrentPromptInput, promptsTemplates, handleSaveChat, addApiCallLog, clearSourceLogs, setLastLlmOutput }) { // MODIFIED: updateApiCallLog prop 제거
@@ -77,13 +94,16 @@ function MainContent({ chatHistory, setChatHistory, currentPromptInput, setCurre
     const llmLogId = addApiCallLog('LLM', 'LLM이 사용자 질의를 분석 중입니다.'); // LLM 로그 ID 저장
 
     let ragContext = null; // RAG API로부터 얻을 context
-    const ragApiUrl = `https://api.banya.ai/api/v1/rag/retriever/food?question=${encodeURIComponent(userMessage.text)}`;
+    // MODIFIED: Use the new getRagApiUrl function to construct the fetch URL
+    const ragFetchUrl = getRagApiUrl(userMessage.text);
 
     try {
       addApiCallLog('API', '관련 자료 검색 중...');
-      const ragResponse = await fetch(`/api${ragApiUrl}`);
+      const ragResponse = await fetch(ragFetchUrl);
       if (!ragResponse.ok) {
-        throw new Error(`RAG API error: ${ragResponse.statusText}`);
+        // IMPROVED ERROR HANDLING: Read response as text to get more context
+        const errorText = await ragResponse.text();
+        throw new Error(`RAG API error: ${ragResponse.status} ${ragResponse.statusText}. Response: ${errorText.substring(0, 500)}...`);
       }
       const ragData = await ragResponse.json();
       addApiCallLog('API', '관련 자료 검색 완료.');
