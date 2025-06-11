@@ -30,6 +30,100 @@ const sopData = [
     ["4","불량 처리","불량 보고","불량 발생 보고서 작성","원인 분석 및 재발 방지 대책 수립","SOP-QC-002","품질 부서 보고"]
 ];
 
+// 수신자 데이터 정의
+const recipientData = [
+  {
+    "이름": "김민준",
+    "부서": "스마트 팩토리 개발",
+    "직책": "시니어 자동화 엔지니어",
+    "소속": "로보틱스 제어팀",
+    "이메일": "minjun.kim@amtech.com",
+    "전화번호": "+82-2-1234-5678",
+    "근무장소": "서울, 대한민국"
+  },
+  {
+    "이름": "이서연",
+    "부서": "제품 설계",
+    "직책": "메카트로닉스 설계자",
+    "소속": "정밀기계 설계팀",
+    "이메일": "seoyeon.lee@amtech.com",
+    "전화번호": "+82-2-2345-6789",
+    "근무장소": "수원, 대한민국"
+  },
+  {
+    "이름": "박지훈",
+    "부서": "공정 기술",
+    "직책": "공정 최적화 엔지니어",
+    "소속": "반도체 공정팀",
+    "이메일": "jihoon.park@amtech.com",
+    "전화번호": "+82-2-3456-7890",
+    "근무장소": "용인, 대한민국"
+  },
+  {
+    "이름": "최수아",
+    "부서": "데이터 분석",
+    "직책": "제조 데이터 분석가",
+    "소속": "생산품질 분석팀",
+    "이메일": "sua.choi@amtech.com",
+    "전화번호": "+82-2-4567-8901",
+    "근무장소": "대전, 대한민국"
+  },
+  {
+    "이름": "정우진",
+    "부서": "R&D",
+    "직책": "소재 개발 연구원",
+    "소속": "차세대 합금 연구팀",
+    "이메일": "woojin.jung@amtech.com",
+    "전화번호": "+82-2-5678-9012",
+    "근무장소": "대구, 대한민국"
+  },
+  {
+    "이름": "한지민",
+    "부서": "품질관리",
+    "직책": "QC 매니저",
+    "소속": "정밀검사팀",
+    "이메일": "jimin.han@amtech.com",
+    "전화번호": "+82-2-6789-0123",
+    "근무장소": "창원, 대한민국"
+  },
+  {
+    "이름": "윤도현",
+    "부서": "생산관리",
+    "직책": "공장 운영 매니저",
+    "소속": "생산 일정관리팀",
+    "이메일": "dohyun.yoon@amtech.com",
+    "전화번호": "+82-2-7890-1234",
+    "근무장소": "울산, 대한민국"
+  },
+  {
+    "이름": "배수지",
+    "부서": "HR (인사)",
+    "직책": "인사 기획 담당자",
+    "소속": "채용 전략팀",
+    "이메일": "suji.bae@amtech.com",
+    "전화번호": "+82-2-8901-2345",
+    "근무장소": "서울, 대한민국"
+  },
+  {
+    "이름": "오세훈",
+    "부서": "설비 엔지니어링",
+    "직책": "설비 자동화 리드",
+    "소속": "센서 및 제어팀",
+    "이메일": "sehun.oh@amtech.com",
+    "전화번호": "+82-2-9012-3456",
+    "근무장소": "광주, 대한민국"
+  },
+  {
+    "이름": "장미영",
+    "부서": "고객 기술 지원",
+    "직책": "FAE (Field Application Engineer)",
+    "소속": "B2B 고객 대응팀",
+    "이메일": "miyeong.jang@amtech.com",
+    "전화번호": "+82-2-0123-4567",
+    "근무장소": "부산, 대한민국"
+  }
+];
+
 // 고정된 layoutData 구조 정의
 export const fixedLayoutData = [
   {
@@ -86,7 +180,12 @@ export const fixedLayoutData = [
         "api": {
         "url": "/send",
         "method": "POST",
-        "parameters": ["date","email","description","data"]
+        "parameters": [
+            { "name": "date", "type": "date" },
+            { "name": "recipient_email", "type": "searchable_recipient" }, // 'email' 대신 'recipient_email'로 변경 및 타입 추가
+            { "name": "description", "type": "description" },
+            { "name": "data", "type": "data" }
+        ]
         },
         "next_step": [
         {
@@ -226,6 +325,48 @@ export const mockApi = {
             }, 800); // RAG 검색 시간 시뮬레이션
         });
     },
+
+    // 새로운 API 함수 추가: 수신자 검색
+    searchRecipients: async (query) => {
+        return new Promise(resolve => {
+            setTimeout(() => {
+                if (!query || query.trim() === '') {
+                    resolve({ success: true, data: [] });
+                    return;
+                }
+
+                // calculateSimilarity 함수는 이제 원본 텍스트를 받도록 변경되었으므로,
+                // 여기서 미리 preprocessText를 호출할 필요가 없습니다.
+                // const processedQuery = preprocessText(query); // 이 줄 삭제
+
+                const scoredRecipients = recipientData.map(person => {
+                    // 각 필드를 하나의 문자열로 합쳐서 유사도 계산
+                    const personContent = `${person.이름} ${person.부서} ${person.직책} ${person.소속} ${person.이메일} ${person.근무장소}`;
+                    // calculateSimilarity에 원본 query와 personContent를 전달
+                    const similarity = calculateSimilarity(query, personContent);
+                    return { ...person, similarity };
+                });
+
+                // 유사도 점수가 높은 순으로 정렬하고, 일정 점수 이상만 필터링
+                // 이름, 부서, 직책, 이메일에 대한 부분 문자열 매칭도 함께 고려 (유사도 0인 경우도 포함)
+                const filteredAndSorted = scoredRecipients
+                    .filter(person => 
+                        person.similarity > 0.05 || // 최소 유사도 임계값
+                        person.이름.toLowerCase().includes(query.toLowerCase()) ||
+                        person.부서.toLowerCase().includes(query.toLowerCase()) ||
+                        person.직책.toLowerCase().includes(query.toLowerCase()) ||
+                        person.이메일.toLowerCase().includes(query.toLowerCase())
+                    )
+                    .sort((a, b) => b.similarity - a.similarity);
+
+                // 상위 5개까지만 반환
+                resolve({ success: true, data: filteredAndSorted.slice(0, 5) });
+            }, 300); // 검색 지연 시뮬레이션
+        });
+    },
+
+    // RecipientSearchInput에서 recipientData를 직접 참조할 수 있도록 추가 (옵션)
+    getRecipientData: () => recipientData,
 
     // --- 새로운 API 함수 추가: 챗 세션 저장 및 불러오기 ---
     saveChatSession: async (sessionData) => {

@@ -6,7 +6,10 @@
  * @returns {string[]} 전처리된 단어 배열.
  */
 export function preprocessText(text) {
-    if (!text) return [];
+    // text가 문자열이 아니거나 비어있으면 빈 배열 반환
+    if (typeof text !== 'string' || text.trim() === '') {
+        return [];
+    }
     // 소문자 변환, 알파벳과 한글만 남기고 제거, 여러 공백을 하나의 공백으로 치환 후 단어 분리
     return text
         .toLowerCase()
@@ -38,7 +41,9 @@ export function getTermFrequency(words) {
  * @returns {number} 0부터 100 사이의 백분율로 표현된 유사도.
  */
 export function calculateSimilarity(text1, text2, docType = '') {
-    if (!text1 || !text2) return 0;
+    // calculateSimilarity 함수는 원본 텍스트를 받아서 내부적으로 전처리합니다.
+    // text1 또는 text2가 유효한 문자열이 아니면 0을 반환합니다.
+    if (typeof text1 !== 'string' || typeof text2 !== 'string') return 0;
 
     const words1 = preprocessText(text1);
     const words2 = preprocessText(text2);

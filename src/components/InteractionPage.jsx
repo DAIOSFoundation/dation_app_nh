@@ -405,12 +405,15 @@ const PostForm = ({ step, onFormSubmit, addApiCallLog }) => {
 
   useEffect(() => {
     const initialData = {};
-    step.api.parameters.forEach(param => {
+    step.api.parameters.forEach(paramConfig => {
+      const paramName = typeof paramConfig === 'string' ? paramConfig : paramConfig.name;
+      const paramType = typeof paramConfig === 'object' && paramConfig.type ? paramConfig.type : 'text'; // 기본값 'text'
+      
       let defaultValue = '';
-      if (param === "date") defaultValue = new Date().toISOString().substring(0, 10);
-      else if (param === "email") defaultValue = "test@example.com";
-      else if (param === "description") defaultValue = "SOP 전송";
-      initialData[param] = defaultValue;
+      if (paramType === "date") defaultValue = new Date().toISOString().substring(0, 10);
+      else if (paramType === "description") defaultValue = "SOP 전송";
+      // searchable_recipient 타입은 초기값을 비워둠
+      initialData[paramName] = defaultValue;
     });
     setFormData(initialData);
     setFormError('');
@@ -441,43 +444,169 @@ const PostForm = ({ step, onFormSubmit, addApiCallLog }) => {
     }
   };
 
+  const handleRecipientSelect = useCallback((email) => {
+    setFormData(prev => ({ ...prev, recipient_email: email })); // 'recipient_email' 필드에 이메일 저장
+  }, []);
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    for (const param of step.api.parameters) {
-      if (!formData[param] || String(formData[param]).trim() === '') {
-        setFormError(`모든 필드를 채워주세요: '${param}' 필드가 비어있습니다.`);
+    for (const paramConfig of step.api.parameters) {
+      const paramName = typeof paramConfig === 'string' ? paramConfig : paramConfig.name;
+      const paramType = typeof paramConfig === 'object' && paramConfig.type ? paramConfig.type : 'text';
+
+      if (!formData[paramName] || String(formData[paramName]).trim() === '') {
+        setFormError(`모든 필드를 채워주세요: '${paramName}' 필드가 비어있습니다.`);
         return;
       }
-      if (param === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData[param])) {
-        setFormError('유효한 이메일 주소를 입력해주세요.');
-        return;
-      }
+      // searchable_recipient 타입은 이미 선택 시 유효한 이메일이 들어온다고 가정
+      // 필요하다면 여기서도 이메일 유효성 검사를 추가할 수 있음
     }
     onFormSubmit(formData);
   };
 
   return (
     <form onSubmit={handleSubmit} className="interaction-form">
-      {step.api.parameters.map(param => (
-        <div className="form-group" key={param}>
-          <label htmlFor={param}>{param}:</label>
-          {param === 'date' ? (
-            <input type="date" id={param} name={param} value={formData[param] || ''} onChange={handleChange} required />
-          ) : param === 'description' ? (
-            <textarea id={param} name={param} rows="3" style={{ height: '50px' }} value={formData[param] || ''} onChange={handleChange} required />
-          ) : param === 'data' ? (
-            <>
-              <input type="file" id={param} name={param} onChange={handleChange} accept=".json" required />
-              {fileContent && <p className="file-preview">File content: {fileContent.substring(0, 200)}...</p>}
-            </>
-          ) : (
-            <input type="text" id={param} name={param} value={formData[param] || ''} onChange={handleChange} required />
-          )}
-        </div>
-      ))}
+      {step.api.parameters.map(paramConfig => {
+        const paramName = typeof paramConfig === 'string' ? paramConfig : paramConfig.name;
+        const paramType = typeof paramConfig === 'object' && paramConfig.type ? paramConfig.type : 'text';
+
+        return (
+          <div className="form-group" key={paramName}>
+            <label htmlFor={paramName}>{paramName}:</label>
+            {paramType === 'date' ? (
+              <input type="date" id={paramName} name={paramName} value={formData[paramName] || ''} onChange={handleChange} required />
+            ) : paramType === 'description' ? (
+              <textarea id={paramName} name={paramName} rows="3" style={{ height: '50px' }} value={formData[paramName] || ''} onChange={handleChange} required />
+            ) : paramType === 'data' ? (
+              <>
+                <input type="file" id={paramName} name={paramName} onChange={handleChange} accept=".json" required />
+                {fileContent && <p className="file-preview">File content: {fileContent.substring(0, 200)}...</p>}
+              </>
+            ) : paramType === 'searchable_recipient' ? (
+              <RecipientSearchInput
+                id={paramName}
+                name={paramName}
+                value={formData[paramName] || ''} // PostForm의 formData에서 현재 recipient_email 값을 넘겨줌
+                onSelectRecipient={handleRecipientSelect}
+                addApiCallLog={addApiCallLog}
+              />
+            ) : ( // 기본 텍스트 입력
+              <input type="text" id={paramName} name={paramName} value={formData[paramName] || ''} onChange={handleChange} required />
+            )}
+          </div>
+        );
+      })}
       {formError && <p className="error-message">{formError}</p>}
       <button type="submit">Send</button>
     </form>
+  );
+};
+
+// RecipientSearchInput 컴포넌트
+const RecipientSearchInput = ({ id, name, value, onSelectRecipient, addApiCallLog }) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [selectedRecipientName, setSelectedRecipientName] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
+  const searchTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    // value prop이 변경될 때 (예: 폼 초기화 시) 검색창 초기화
+    if (value) {
+        // 이미 선택된 값이 있으면 검색창에 표시
+        // mockApi.js에 정의된 recipientData를 직접 참조하여 이름을 가져옴
+        // 실제 앱에서는 API를 통해 해당 이메일의 세부 정보를 가져오는 것이 더 견고할 수 있음
+        const selected = (mockApi.getRecipientData() || []).find(r => r.이메일 === value);
+        if (selected) {
+            setSelectedRecipientName(`${selected.이름} (${selected.이메일})`);
+            setSearchTerm(`${selected.이름} (${selected.이메일})`); // 검색창 초기값 설정
+        }
+    } else if (value === '') { // value가 빈 문자열로 초기화될 때
+        setSelectedRecipientName('');
+        setSearchTerm('');
+        setSearchResults([]);
+    }
+  }, [value]);
+
+
+  useEffect(() => {
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    // 검색어가 비었거나 이미 선택된 값과 같으면 검색 안함
+    if (searchTerm.trim() === '' || selectedRecipientName === searchTerm) { 
+      setSearchResults([]);
+      setIsSearching(false);
+      return;
+    }
+
+    setIsSearching(true);
+    searchTimeoutRef.current = setTimeout(async () => {
+      try {
+        addApiCallLog('LLM', `수신자 검색 LLM 이 '${searchTerm}' 에 대한 의미를 분석 중입니다.`);
+        const response = await mockApi.searchRecipients(searchTerm);
+        if (response.success) {
+          setSearchResults(response.data);
+          addApiCallLog('Gemma', `LLM 의미 검색 완료: ${response.data.length}명`);
+        } else {
+          setSearchResults([]);
+          addApiCallLog('Gemma', `LLM 의미 검색 실패: ${response.message}`);
+        }
+      } catch (error) {
+        console.error("Error searching recipients:", error);
+        setSearchResults([]);
+        addApiCallLog('Gemma', `LLM 의미 검색 중 오류 발생: ${error.message}`);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 500); // 500ms 디바운스
+  }, [searchTerm, addApiCallLog, selectedRecipientName]);
+
+  const handleInputChange = (e) => {
+    setSearchTerm(e.target.value);
+    setSelectedRecipientName(''); // 사용자가 다시 입력 시작하면 선택 해제
+    onSelectRecipient(''); // 부모에게도 선택 해제 알림
+  };
+
+  const handleResultClick = (recipient) => {
+    setSelectedRecipientName(`${recipient.이름} (${recipient.이메일})`);
+    setSearchTerm(`${recipient.이름} (${recipient.이메일})`); // 검색창에 선택된 값 표시
+    onSelectRecipient(recipient.이메일); // 부모 컴포넌트에 이메일 전달
+    setSearchResults([]); // 검색 결과 숨기기
+  };
+
+  return (
+    <div className="recipient-search-container">
+      <input
+        type="text"
+        id={id}
+        name={name}
+        value={searchTerm}
+        onChange={handleInputChange}
+        placeholder="수신자 이름, 부서, 직책 등으로 검색"
+        required
+        autoComplete="off" // 브라우저 자동 완성 기능 끔
+      />
+      {isSearching && <div className="search-loading">검색 중...</div>}
+      {searchResults.length > 0 && !selectedRecipientName && ( // 선택된 수신자가 없어야 결과 목록 표시
+        <ul className="search-results-list">
+          {searchResults.map((recipient, index) => (
+            <li key={index} onClick={() => handleResultClick(recipient)}>
+              <strong>{recipient.이름}</strong> ({recipient.부서 || '부서 없음'}, {recipient.직책 || '직책 없음'}) - {recipient.이메일}
+            </li>
+          ))}
+        </ul>
+      )}
+      {searchTerm && !selectedRecipientName && searchResults.length === 0 && !isSearching && (
+        <p className="no-results-message">검색 결과가 없습니다.</p>
+      )}
+      {selectedRecipientName && (
+        <p className="selected-recipient-display">
+          선택됨: <strong>{selectedRecipientName}</strong>
+        </p>
+      )}
+    </div>
   );
 };
 
