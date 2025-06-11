@@ -374,24 +374,26 @@ function InteractionPage({ addApiCallLog, clearSourceLogs, selectedLLM, onLlmExp
 const TableRenderer = ({ data, header }) => {
   if (!data || data.length === 0) return null;
   return (
-    <table className="styled-table">
-      <thead>
-        <tr>
-          {header.map((item, index) => (
-            <th key={index}>{item}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {data.map((row, rowIndex) => (
-          <tr key={rowIndex}>
-            {Object.values(row).map((cell, colIndex) => (
-              <td key={colIndex}>{cell}</td>
+    <div className="table-wrapper">
+      <table className="styled-table">
+        <thead>
+          <tr>
+            {header.map((item, index) => (
+              <th key={index}>{item}</th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {data.map((row, rowIndex) => (
+            <tr key={rowIndex}>
+              {Object.values(row).map((cell, colIndex) => (
+                <td key={colIndex}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 };
 

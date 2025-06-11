@@ -9,13 +9,30 @@ import { calculateSimilarity } from '../utils/textSimilarity'; // NEW
 // lastLlmOutput prop을 추가
 function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu, lastLlmOutput }) { // NEW: lastLlmOutput prop
   const processedLogs = useMemo(() => {
-    // 1. selectedMenu에 따라 초기 필터링 (Interaction 메뉴일 때 Source 로그 제외)
-    // 사용자 요청: 출처 카드가 사라지지 않도록 이 필터링 로직을 제거합니다.
     const logsAfterMenuFilter = apiCallLogs; // 모든 apiCallLogs를 사용합니다.
 
-    // 2. Source 로그와 Non-Source 로그 분리
     let sourceLogs = logsAfterMenuFilter.filter(log => log.type === 'Source');
-    const nonSourceLogs = logsAfterMenuFilter.filter(log => log.type !== 'Source');
+    let nonSourceLogs = logsAfterMenuFilter.filter(log => log.type !== 'Source');
+
+    // Data 분석 로그 중복 제거: "관련 Data 를 분석 중입니다." 메시지를 가진 로그 중 가장 최신 하나만 남깁니다.
+    const dataAnalysisMessage = '관련 Data 를 분석 중입니다.';
+    const uniqueNonSourceLogs = [];
+    let foundDataAnalysisLog = false; // "관련 Data 를 분석 중입니다." 메시지를 가진 로그가 추가되었는지 여부
+
+    // nonSourceLogs를 역순으로 순회하여 최신 로그를 먼저 처리 (시간 순서 보존)
+    for (let i = nonSourceLogs.length - 1; i >= 0; i--) {
+        const log = nonSourceLogs[i];
+        if (log.type === 'Data' && log.message === dataAnalysisMessage) {
+            if (!foundDataAnalysisLog) {
+                uniqueNonSourceLogs.unshift(log); // 최신 하나만 추가
+                foundDataAnalysisLog = true;
+            }
+        } else {
+            uniqueNonSourceLogs.unshift(log); // 나머지 로그는 모두 추가
+        }
+    }
+    nonSourceLogs = uniqueNonSourceLogs; // 가공된 nonSourceLogs로 교체
+
 
     // NEW: Source 로그 중복 제거 로직
     // sourceInfo를 기준으로 중복을 제거하고, 유사도(similarity)가 더 높은 로그를 유지합니다.
@@ -46,7 +63,6 @@ function RightSidebar({ isOpen, toggleSidebar, apiCallLogs, selectedMenu, lastLl
 
     // NEW: LLM 연관성(llmContentSimilarity)이 계산된 Source 로그만 필터링
     // Source 타입이 아니거나, Source 타입이면서 llmContentSimilarity가 정의되어 있고 0%가 아닌 경우만 포함
-    // 사용자 요청: llmContentSimilarity 값과 무관하게 sourceInfo가 있으면 표시하도록 조건을 완화합니다.
     // -> 사용자 요청 변경: 유사도가 계산된 이후에 출력되도록 다시 변경 (llmContentSimilarity가 0보다 큰 경우)
     updatedSourceLogs = updatedSourceLogs.filter(log => 
         log.type !== 'Source' || (log.type === 'Source' && log.llmContentSimilarity !== undefined && parseFloat(log.llmContentSimilarity) > 0)

@@ -14,12 +14,12 @@
     flex-grow: 1;
     display: flex;
     flex-direction: column;
-    /* justify-content: center; <--- 수직 중앙 정렬 (내용이 적을 때) - 필요시 활성화 */
+    /* justify-content: center; &lt;--- 수직 중앙 정렬 (내용이 적을 때) - 필요시 활성화 */
     align-items: center; /* 수평 중앙 정렬을 위해 이 요소를 중앙에 정렬 */
     width: 100%; /* 부모의 100% 너비 차지 */
-    /* max-width: 1200px; <--- 이 부분을 제거하거나 100%로 변경하여 최대 화면 너비를 사용 */
+    /* max-width: 1200px; &lt;--- 이 부분을 제거하거나 100%로 변경하여 최대 화면 너비를 사용 */
     /* max-width: 100%; (이것은 기본값이므로 제거와 동일한 효과) */
-    margin: 0 auto; /* <--- 이 부분이 전체 콘텐츠를 중앙 정렬하는 핵심 */
+    margin: 0 auto; /* &lt;--- 이 부분이 전체 콘텐츠를 중앙 정렬하는 핵심 */
     padding: 25px 30px 0; /* 좌우 여백을 여기서 추가 */
     position: relative; /* Added for localized overlay */
 }
@@ -58,7 +58,7 @@
 
 /* LLM 알림 메시지 스타일 */
 .llm-notification-wrapper {
-  /* max-width: 800px; <--- 이 부분을 제거하거나 100%로 변경하여 부모(interaction-main-content-wrapper)의 너비를 사용 */
+  /* max-width: 800px; &lt;--- 이 부분을 제거하거나 100%로 변경하여 부모(interaction-main-content-wrapper)의 너비를 사용 */
   width: 100%; /* 부모(interaction-main-content-wrapper)의 100% 너비 차지 */
   margin: 20px auto;
   margin-bottom: 50px;
@@ -94,7 +94,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* max-width: 1200px; <--- 이 부분을 제거하거나 100%로 변경 */
+  /* max-width: 1200px; &lt;--- 이 부분을 제거하거나 100%로 변경 */
   width: 100%;
   margin: 0 auto;
   padding: 10px 0;
@@ -103,7 +103,7 @@
 /* InteractionPage 내 동적 UI 영역 (step-content) */
 .interaction-dynamic-content {
   flex-shrink: 0;
-  /* max-width: 1200px; <--- 이 부분을 제거하거나 100%로 변경 */
+  /* max-width: 1200px; &lt;--- 이 부분을 제거하거나 100%로 변경 */
   width: 100%;
   margin: 20px auto;
 }
@@ -120,8 +120,8 @@
   align-items: flex-start;
   gap: 15px;
   
-  /* overflow-x: auto; <--- 가로 스크롤을 완전히 없애려면 이 부분을 제거 */
-  /* -webkit-overflow-scrolling: touch; <--- 가로 스크롤을 완전히 없애려면 이 부분을 제거 */
+  /* overflow-x: auto; &lt;--- 가로 스크롤을 완전히 없애려면 이 부분을 제거 */
+  /* -webkit-overflow-scrolling: touch; &lt;--- 가로 스크롤을 완전히 없애려면 이 부분을 제거 */
 }
 
 .step-content h2,
@@ -145,18 +145,25 @@
     font-weight: 600;
 }
 
+/* 테이블을 감싸는 div에 스크롤 적용 */
+.table-wrapper {
+  width: 100%;
+  overflow-x: scroll; /* 항상 가로 스크롤바가 보이도록 */
+  -webkit-overflow-scrolling: touch;
+}
+
 /* InteractionPage의 테이블 스타일 */
 .styled-table {
-  width: 100%;
+  min-width: 100%; /* 테이블 내용이 길어지면 너비가 확장될 수 있도록 */
   border-collapse: collapse;
   margin: 20px 0;
   font-size: 0.9em;
   font-family: 'Inter', sans-serif;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
   border-radius: 8px;
-  /* overflow: hidden; <--- 이 부분을 제거하여 테이블 내용이 너비를 넘어갈 수 있도록 함 */
-  table-layout: fixed; /* <--- 이 부분을 'fixed'로 변경하여 고정 컬럼 너비 사용. 필요시 'auto' 유지 가능 */
-  /* word-break: break-all; <--- 텍스트가 셀 너비를 초과할 때 강제로 줄바꿈 */
+  /* overflow: hidden; &lt;--- 이 부분을 제거하여 테이블 내용이 너비를 넘어갈 수 있도록 함 */
+  table-layout: auto; /* &lt;--- 이 부분을 'auto'로 변경하여 컬럼 너비가 내용에 따라 유동적으로 변하도록 함 */
+  /* word-break: break-all; &lt;--- 텍스트가 셀 너비를 초과할 때 강제로 줄바꿈 */
 }
 
 .styled-table thead tr {
@@ -169,10 +176,10 @@
 .styled-table td {
   padding: 20px 15px;
   border: 1px solid var(--border-color);
-  white-space: normal; /* <--- 이 부분을 'normal'로 변경하여 텍스트가 자동으로 줄바꿈되도록 함 (핵심 변경) */
-  word-wrap: break-word; /* <--- 긴 단어도 강제로 줄바꿈 */
-  overflow: hidden; /* <--- 넘치는 내용 숨기기 (필요시) */
-  text-overflow: ellipsis; /* <--- 넘치는 내용에 ... 표시 (필요시) */
+  white-space: nowrap; /* 텍스트가 줄바꿈되지 않도록 하여 가로 스크롤 유도 */
+  /* word-wrap: break-word; &lt;--- white-space: nowrap;과 상충되므로 제거 */
+  /* overflow: hidden; &lt;--- 넘치는 내용 숨기기 (필요시) */
+  /* text-overflow: ellipsis; &lt;--- 넘치는 내용에 ... 표시 (필요시) */
 }
 
 .styled-table tbody tr {
@@ -294,9 +301,9 @@
 }
 
 /* InputBox 스타일 (InteractionPage 하단) */
-.interaction-page-container > .custom-prompt-input-box {
+.interaction-page-container &gt; .custom-prompt-input-box {
     width: 100%;
-    max-width: 1200px; /* <--- 이 부분도 100%로 변경하거나 제거하여 화면 너비를 최대한 활용 */
+    max-width: 1200px; /* &lt;--- 이 부분도 100%로 변경하거나 제거하여 화면 너비를 최대한 활용 */
     margin-top: 20px;
     margin-left: auto;
     margin-right: auto;
