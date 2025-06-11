@@ -301,7 +301,7 @@
 }
 
 /* InputBox 스타일 (InteractionPage 하단) */
-.interaction-page-container &gt; .custom-prompt-input-box {
+.interaction-page-container .custom-prompt-input-box {
     width: 100%;
     max-width: 1200px; /* &lt;--- 이 부분도 100%로 변경하거나 제거하여 화면 너비를 최대한 활용 */
     margin-top: 20px;
