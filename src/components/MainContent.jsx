@@ -9,7 +9,7 @@ import { getGeminiTextResponse } from '../utils/geminiApi'; // 변경된 함수 
 import { calculateSimilarity } from '../utils/textSimilarity'; // NEW: 유사도 계산 함수 임포트
 
 // Define API constants for RAG
-const BASE_RAG_API_PATH = '/api/v1/rag/retriever/food'; // The actual path on the banya.ai server
+const BASE_RAG_API_PATH = 'api/v1/rags/retriever/b2f48bb4-3db2-49f0-8163-f53ed5c6a802'; // The actual path on the banya.ai server
 const API_PROXY_PREFIX = '/api'; // The proxy prefix defined in vite.config.js
 
 // Function to construct the correct RAG API URL based on the environment
@@ -18,11 +18,11 @@ const getRagApiUrl = (question) => {
   if (import.meta.env.DEV) {
     // In development, use the Vite proxy.
     // The proxy expects the path to be prefixed with '/api' which it then rewrites.
-    // So, '/api' + '/api/v1/rag/retriever/food' becomes 'https://api.banya.ai/api/v1/rag/retriever/food'
+    // So, '/api' + '/api/v1/rag/retriever/food' becomes 'https://api-llmops.banya.ai/api/v1/rags/retriever/b2f48bb4-3db2-49f0-8163-f53ed5c6a802'
     return `${API_PROXY_PREFIX}${BASE_RAG_API_PATH}?question=${encodedQuestion}`;
   } else {
     // In production, make a direct call to the full API endpoint.
-    return `https://api.banya.ai${BASE_RAG_API_PATH}?question=${encodedQuestion}`;
+    return `https://api-llmops.banya.ai${BASE_RAG_API_PATH}?question=${encodedQuestion}`;
   }
 };
 
